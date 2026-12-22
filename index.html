@@ -4,705 +4,228 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>المنصة الأكاديمية المتكاملة</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #f4f6fb;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #1d4ed8;
-      --primary-dark: #1e40af;
-      --border: #e2e8f0;
-    }
-    body.theme-warm { --bg: #faf6f0; --card: #fffdf9; --primary: #9a3412; --primary-dark: #7c2d12; }
-    body.theme-dark { --bg: #0b1220; --card: #111827; --text: #f8fafc; --muted: #94a3b8; --border: #1f2937; --primary: #3b82f6; --primary-dark: #2563eb; }
-    * { box-sizing: border-box; font-family: "Cairo", system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
-    .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: #e2e8f0; color: #0f172a; font-weight: 700; }
-    .badge.cloud { background: #dcfce7; color: #166534; }
-    .badge.student { background: #dbeafe; color: #1e40af; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, input, select, textarea { border-radius: 10px; border: 1px solid var(--border); padding: 9px 12px; font-size: 0.92rem; background: var(--card); color: var(--text); }
-    button { cursor: pointer; font-weight: 700; transition: 0.15s; }
-    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.primary:hover { background: var(--primary-dark); }
-    button.ghost { background: transparent; }
-    button.danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
-    .wrap { max-width: 1180px; margin: 18px auto; padding: 0 14px 48px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .tab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; }
-    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: right; font-size: 0.88rem; }
-    th { color: var(--muted); font-weight: 800; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .msg { padding: 10px 12px; border-radius: 10px; margin-top: 10px; font-size: 0.88rem; font-weight: 600; }
-    .msg.ok { background: #dcfce7; color: #166534; }
-    .msg.err { background: #fee2e2; color: #991b1b; }
-    .login-box { max-width: 440px; margin: 48px auto; }
-    .pill { display: inline-block; padding: 3px 8px; border-radius: 8px; background: #eef2ff; color: #3730a3; font-size: 0.78rem; font-weight: 700; }
-    .pdf-frame { width: 100%; height: 520px; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; }
-    @media print { .no-print { display: none !important; } }
+    :root { --bg:#f4f6fb; --card:#fff; --text:#0f172a; --muted:#64748b; --primary:#1d4ed8; --border:#e2e8f0; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,Tahoma,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    .topbar { background:var(--card); border-bottom:1px solid var(--border); padding:12px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .wrap { max-width:1100px; margin:18px auto; padding:0 14px 40px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .login-box { max-width:420px; margin:40px auto; display:flex; flex-direction:column; gap:10px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; }
+    input,select,textarea,button { border:1px solid var(--border); border-radius:10px; padding:9px 12px; font-size:.92rem; background:#fff; color:#0f172a; }
+    button { cursor:pointer; font-weight:700; }
+    button.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    button.danger { background:#fee2e2; color:#991b1b; border-color:#fecaca; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .tab.active { background:var(--primary); color:#fff; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th,td { border-bottom:1px solid var(--border); padding:8px; text-align:right; font-size:.88rem; }
+    .msg { padding:9px 12px; border-radius:10px; margin-top:8px; font-weight:700; }
+    .err { background:#fee2e2; color:#991b1b; }
+    .ok { background:#dcfce7; color:#166534; }
+    iframe { width:100%; height:480px; border:1px solid var(--border); border-radius:12px; margin-top:10px; }
   </style>
 </head>
 <body>
-  <div class="topbar no-print">
-    <div class="brand">
-      <span>المنصة الأكاديمية المتكاملة</span>
-      <span id="syncBadge" class="badge">تخزين محلي</span>
-      <span id="roleBadge" class="badge" style="display:none"></span>
-    </div>
+  <div class="topbar">
+    <strong>المنصة الأكاديمية المتكاملة</strong>
     <div class="row">
-      <button class="ghost" onclick="setTheme('')">نهاري</button>
-      <button class="ghost" onclick="setTheme('theme-warm')">مريح</button>
-      <button class="ghost" onclick="setTheme('theme-dark')">ليلي</button>
-      <button class="ghost" onclick="window.print()">طباعة</button>
+      <span id="roleTag" style="font-size:.82rem;font-weight:700"></span>
       <button id="logoutBtn" class="danger" style="display:none" onclick="logout()">خروج</button>
     </div>
   </div>
 
   <div class="wrap">
     <div id="loginView" class="card login-box">
-      <h2 style="margin-top:0">تسجيل الدخول</h2>
-      <p class="muted">الدخول بالبريد الإلكتروني وكلمة المرور التي يضيفها مدير المنصة.</p>
-      <div class="grid2" style="margin-bottom:10px">
-        <button type="button" class="ghost" onclick="fillDemo('admin')">تعبئة مدير/أستاذ</button>
-        <button type="button" class="ghost" onclick="fillDemo('student')">تعبئة طالب</button>
+      <h2 style="margin:0">تسجيل الدخول</h2>
+      <div class="row">
+        <button type="button" onclick="fillDemo('admin')">تعبئة مدير</button>
+        <button type="button" onclick="fillDemo('student')">تعبئة طالب</button>
       </div>
-      <div style="display:flex; flex-direction:column; gap:10px">
-        <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" />
-        <input id="loginPass" type="password" placeholder="كلمة المرور" />
-        <button class="primary" onclick="login()">دخول إلى المنصة</button>
-      </div>
+      <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" />
+      <input id="loginPass" type="password" placeholder="كلمة المرور" />
+      <button id="loginBtn" type="button" class="primary">دخول إلى المنصة</button>
       <div id="loginMsg"></div>
-      <p class="muted" style="margin-top:12px">
-        حساب افتراضي للمدير: <b>prof@uni.edu</b> / <b>123456</b><br />
-        حساب افتراضي للطالب: <b>ali@uni.edu</b> / <b>123456</b>
-      </p>
+      <small style="color:#64748b">مدير: prof@uni.edu / 123456 — طالب: ali@uni.edu / 123456</small>
     </div>
 
     <div id="appView" style="display:none">
-      <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center">
-        <div>
-          <div style="font-weight:800; font-size:1.05rem" id="welcomeText"></div>
-          <div class="muted" id="permissionHint"></div>
-        </div>
-        <div class="row no-print">
-          <button id="syncNowBtn" class="primary" onclick="syncAll()">مزامنة البيانات</button>
-        </div>
+      <div class="card row" style="justify-content:space-between">
+        <strong id="welcomeText"></strong>
+        <button id="syncBtn" class="primary" onclick="syncSupabase()">مزامنة Supabase</button>
       </div>
 
-      <div class="tabs no-print" id="tabsBar">
-        <button class="tab active" data-tab="lectures" onclick="switchTab('lectures')">المحاضرات و PDF</button>
-        <button class="tab" data-tab="ai_exercises" onclick="switchTab('ai_exercises')">التمارين المولدة بالذكاء الاصطناعي</button>
-        <button class="tab" data-tab="subjects" onclick="switchTab('subjects')">المواد</button>
-        <button class="tab admin-only" data-tab="students" onclick="switchTab('students')">الطلاب والحسابات</button>
-        <button class="tab admin-only" data-tab="attendance" onclick="switchTab('attendance')">الحضور</button>
-        <button class="tab admin-only" data-tab="settings" onclick="switchTab('settings')">الربط وواتساب</button>
+      <div class="tabs">
+        <button class="tab active" data-t="lectures" onclick="showTab('lectures')">المحاضرات و PDF</button>
+        <button class="tab" data-t="ai" onclick="showTab('ai')">التمارين (AI)</button>
+        <button class="tab admin-only" data-t="accounts" onclick="showTab('accounts')">الحسابات</button>
+        <button class="tab admin-only" data-t="settings" onclick="showTab('settings')">الربط</button>
       </div>
 
       <div id="tab-lectures" class="card">
-        <h3 style="margin-top:0">جدول المحاضرات وملفات PDF</h3>
-        <div id="lectureForm" class="admin-only no-print" style="margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border)">
-          <div class="grid3">
-            <input id="lecTitle" placeholder="عنوان المحاضرة" />
-            <select id="lecSubject"></select>
-            <select id="lecDay">
-              <option value="السبت">السبت</option>
-              <option value="الأحد">الأحد</option>
-              <option value="الاثنين">الاثنين</option>
-              <option value="الثلاثاء">الثلاثاء</option>
-              <option value="الأربعاء">الأربعاء</option>
-              <option value="الخميس">الخميس</option>
-              <option value="الجمعة">الجمعة</option>
-            </select>
-            <input id="lecTime" placeholder="الوقت (مثال: 06:30 م)" />
-            <input id="lecPdfUrl" placeholder="رابط ملف PDF (اختياري)" />
-            <input id="lecPdfFile" type="file" accept="application/pdf" />
-          </div>
-          <button class="primary" style="margin-top:10px" onclick="addLecture()">إضافة محاضرة</button>
-        </div>
-
-        <div class="row no-print" style="margin-bottom:10px">
-          <select id="filterDay" onchange="renderLectures()">
-            <option value="">كل أيام الأسبوع</option>
+        <div class="grid3 admin-only" style="margin-bottom:10px">
+          <input id="lecTitle" placeholder="عنوان المحاضرة" />
+          <select id="lecDay">
             <option>السبت</option><option>الأحد</option><option>الاثنين</option>
             <option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option>
           </select>
+          <input id="lecPdf" placeholder="رابط PDF مباشر" />
+          <button class="primary" onclick="addLecture()">إضافة محاضرة</button>
         </div>
-
         <table>
-          <thead>
-            <tr>
-              <th>العنوان</th><th>المادة</th><th>اليوم</th><th>الوقت</th><th>PDF</th><th class="admin-only">إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="lecturesBody"></tbody>
+          <thead><tr><th>العنوان</th><th>اليوم</th><th>PDF</th><th class="admin-only">حذف</th></tr></thead>
+          <tbody id="lecBody"></tbody>
         </table>
-
-        <div id="pdfViewerBox" style="display:none; margin-top:14px">
-          <div class="row" style="justify-content:space-between">
-            <strong id="pdfViewerTitle">معاينة PDF</strong>
-            <button class="ghost" onclick="closePdf()">إغلاق المعاينة</button>
-          </div>
-          <iframe id="pdfFrame" class="pdf-frame"></iframe>
+        <div id="pdfBox" style="display:none">
+          <button onclick="pdfBox.style.display='none'">إغلاق PDF</button>
+          <iframe id="pdfFrame"></iframe>
         </div>
       </div>
 
-      <div id="tab-ai_exercises" class="card" style="display:none">
-        <h3 style="margin-top:0">التمارين المولدة بالذكاء الاصطناعي</h3>
-        <p class="muted">قسم مخصص للتمارين التدريبية فقط — للطالب القراءة والحل الذاتي، وللمدير الإضافة والتوليد.</p>
-
-        <div class="admin-only no-print" style="margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border)">
-          <div class="grid3">
-            <input id="aiTopic" placeholder="الموضوع (مثال: قيود التسوية)" />
-            <select id="aiSubject"></select>
-            <select id="aiDifficulty">
-              <option value="متوسط">متوسط</option>
-              <option value="أساسي">أساسي</option>
-              <option value="متقدم">متقدم</option>
-            </select>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button class="ghost" onclick="generateAiDraft()">توليد مسودة تمرين تلقائياً</button>
-          </div>
-          <textarea id="aiQuestion" rows="3" style="width:100%; margin-top:8px" placeholder="نص التمرين..."></textarea>
-          <textarea id="aiAnswer" rows="2" style="width:100%; margin-top:8px" placeholder="الحل النموذجي / التلميح..."></textarea>
-          <button class="primary" style="margin-top:8px" onclick="addAiExercise()">حفظ التمرين في المنصة</button>
+      <div id="tab-ai" class="card" style="display:none">
+        <div class="admin-only" style="margin-bottom:10px">
+          <input id="aiTopic" placeholder="موضوع التمرين" />
+          <button onclick="genAi()">توليد تمرين</button>
+          <textarea id="aiQ" rows="2" style="width:100%;margin-top:6px" placeholder="السؤال"></textarea>
+          <textarea id="aiA" rows="2" style="width:100%;margin-top:6px" placeholder="الحل"></textarea>
+          <button class="primary" onclick="addAi()">حفظ التمرين</button>
         </div>
-
-        <div id="aiExercisesList"></div>
+        <div id="aiList"></div>
       </div>
 
-      <div id="tab-subjects" class="card" style="display:none">
-        <h3 style="margin-top:0">المواد الدراسية</h3>
-        <div class="row admin-only no-print" style="margin-bottom:12px">
-          <input id="subName" placeholder="اسم المادة" />
-          <input id="subCode" placeholder="الرمز (مثال: ACC-101)" />
-          <button class="primary" onclick="addSubject()">إضافة مادة</button>
+      <div id="tab-accounts" class="card admin-only" style="display:none">
+        <div class="grid3" style="margin-bottom:10px">
+          <input id="accName" placeholder="الاسم" />
+          <input id="accEmail" placeholder="البريد" />
+          <input id="accPass" placeholder="كلمة المرور" />
+          <select id="accRole"><option value="student">طالب</option><option value="admin">مدير</option></select>
+          <button class="primary" onclick="addAcc()">إضافة حساب</button>
         </div>
         <table>
-          <thead><tr><th>المادة</th><th>الرمز</th><th class="admin-only">إجراء</th></tr></thead>
-          <tbody id="subjectsBody"></tbody>
-        </table>
-      </div>
-
-      <div id="tab-students" class="card admin-only" style="display:none">
-        <h3 style="margin-top:0">إدارة حسابات الطلاب والأساتذة</h3>
-        <p class="muted">أضف البريد الإلكتروني وكلمة المرور لكل مستخدم ليتمكن من الدخول بحسابه المعزول.</p>
-        <div class="grid3 no-print" style="margin-bottom:10px">
-          <input id="accName" placeholder="الاسم الكامل" />
-          <input id="accEmail" type="email" placeholder="البريد الإلكتروني" />
-          <input id="accPass" type="text" placeholder="كلمة المرور" />
-          <select id="accRole">
-            <option value="student">طالب (قراءة واطلاع فقط)</option>
-            <option value="admin">مدير / أستاذ (صلاحيات كاملة)</option>
-          </select>
-          <input id="accBarcode" placeholder="الباركود (اختياري)" />
-          <button class="primary" onclick="addAccount()">إضافة حساب</button>
-        </div>
-        <table>
-          <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الباركود</th><th>إجراء</th></tr></thead>
-          <tbody id="accountsBody"></tbody>
-        </table>
-        <div class="grid2" style="margin-top:14px">
-          <div class="card" style="margin:0">
-            <strong>الباركود (Barcode)</strong>
-            <svg id="barcodeSvg" style="width:100%; max-height:90px; margin-top:8px"></svg>
-          </div>
-          <div class="card" style="margin:0">
-            <strong>رمز الاستجابة (QR)</strong>
-            <div id="qrBox" style="margin-top:8px"></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="tab-attendance" class="card admin-only" style="display:none">
-        <h3 style="margin-top:0">سجل الحضور</h3>
-        <div class="row no-print" style="margin-bottom:10px">
-          <select id="attStudent"></select>
-          <select id="attSubject"></select>
-          <select id="attStatus">
-            <option value="حاضر">حاضر</option>
-            <option value="غائب">غائب</option>
-            <option value="متأخر">متأخر</option>
-          </select>
-          <button class="primary" onclick="addAttendance()">تسجيل حضور</button>
-        </div>
-        <table>
-          <thead><tr><th>الطالب</th><th>المادة</th><th>الحالة</th><th>الوقت</th></tr></thead>
-          <tbody id="attendanceBody"></tbody>
+          <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th></tr></thead>
+          <tbody id="accBody"></tbody>
         </table>
       </div>
 
       <div id="tab-settings" class="card admin-only" style="display:none">
-        <h3 style="margin-top:0">ربط Supabase وواتساب</h3>
-        <div class="grid2">
-          <div style="display:flex; flex-direction:column; gap:8px">
-            <strong>Supabase السحابي</strong>
-            <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
-            <input id="sbKey" placeholder="Supabase Anon Key" />
-            <div class="row">
-              <button class="primary" onclick="saveSupabase()">اتصال وحفظ</button>
-              <button class="ghost" onclick="syncAll()">مزامنة البيانات</button>
-            </div>
-            <div id="sbMsg"></div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:8px">
-            <strong>مشاركة واتساب</strong>
-            <input id="waPhone" placeholder="رقم واتساب بصيغة دولية بدون +" />
-            <input id="waStudentUrl" value="https://deanaali978-sys.github.io/academic-platform/" />
-            <div class="row">
-              <button class="primary" onclick="sendWhatsapp()">إرسال للطلاب</button>
-              <button class="ghost" onclick="copyStudentUrl()">نسخ الرابط</button>
-            </div>
-          </div>
-        </div>
+        <input id="sbUrl" placeholder="Supabase URL" style="width:100%;margin-bottom:8px" />
+        <input id="sbKey" placeholder="Supabase Anon Key" style="width:100%;margin-bottom:8px" />
+        <button class="primary" onclick="saveSb()">حفظ الربط</button>
+        <div id="sbMsg"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'academic_platform_v2_state';
-    const DEFAULT_STATE = {
+    const KEY = 'acad_v3_state';
+    const DEF = {
       session: null,
-      supabase: { url: '', key: '' },
-      whatsapp: { phone: '', studentUrl: 'https://deanaali978-sys.github.io/academic-platform/' },
+      sb: { url: '', key: '' },
       accounts: [
-        { id: 'acc-admin', name: 'مدير المنصة', email: 'prof@uni.edu', password: '123456', role: 'admin', barcode: 'ADM-1' },
-        { id: 'acc-stu1', name: 'علي طالب', email: 'ali@uni.edu', password: '123456', role: 'student', barcode: 'STU-1001' }
+        { name: 'مدير المنصة', email: 'prof@uni.edu', pass: '123456', role: 'admin' },
+        { name: 'طالب', email: 'ali@uni.edu', pass: '123456', role: 'student' }
       ],
-      subjects: [
-        { id: 'sub-1', name: 'أساسيات المحاسبة المالية', code: 'ACC-101' },
-        { id: 'sub-2', name: 'مبادئ الاقتصاد', code: 'ECO-102' }
-      ],
-      lectures: [
-        { id: 'lec-1', title: 'مقدمة في القوائم المالية', subjectId: 'sub-1', day: 'السبت', time: '06:00 م', pdfUrl: '', pdfData: '' }
-      ],
-      aiExercises: [
-        {
-          id: 'ai-1',
-          subjectId: 'sub-1',
-          topic: 'المعادلة المحاسبية',
-          difficulty: 'أساسي',
-          question: 'إذا كانت الأصول 50,000 والالتزامات 18,000، فما قيمة حقوق الملكية؟',
-          answer: 'حقوق الملكية = الأصول - الالتزامات = 50,000 - 18,000 = 32,000.'
-        }
-      ],
-      attendance: []
+      lectures: [{ id: 1, title: 'محاضرة تمهيدية', day: 'السبت', pdf: '' }],
+      ai: [{ id: 1, topic: 'المحاسبة', q: 'عرف المعادلة المحاسبية.', a: 'الأصول = الالتزامات + حقوق الملكية' }]
     };
+    let db = JSON.parse(localStorage.getItem(KEY) || 'null') || DEF;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const isAdmin = () => db.session && db.session.role === 'admin';
 
-    let state = loadState();
-    let sbClient = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function isAdmin() {
-      return state.session && state.session.role === 'admin';
-    }
-
-    function setTheme(cls) {
-      document.body.className = cls;
-    }
-
-    function fillDemo(type) {
-      if (type === 'admin') {
-        loginEmail.value = 'prof@uni.edu';
-        loginPass.value = '123456';
-      } else {
-        loginEmail.value = 'ali@uni.edu';
-        loginPass.value = '123456';
-      }
+    function fillDemo(t) {
+      loginEmail.value = t === 'admin' ? 'prof@uni.edu' : 'ali@uni.edu';
+      loginPass.value = '123456';
     }
 
     function login() {
-      const email = loginEmail.value.trim().toLowerCase();
-      const pass = loginPass.value;
-      const acc = state.accounts.find(a => a.email.toLowerCase() === email && a.password === pass);
-      if (!acc) {
-        loginMsg.innerHTML = '<div class="msg err">البريد الإلكتروني أو كلمة المرور غير صحيحة.</div>';
-        return;
-      }
-      state.session = { id: acc.id, name: acc.name, email: acc.email, role: acc.role };
-      saveState();
-      loginMsg.innerHTML = '';
-      renderApp();
+      const em = loginEmail.value.trim().toLowerCase();
+      const pw = loginPass.value;
+      const u = db.accounts.find(a => a.email.toLowerCase() === em && a.pass === pw);
+      if (!u) { loginMsg.innerHTML = '<div class="msg err">بيانات الدخول غير صحيحة</div>'; return; }
+      db.session = u; save(); loginMsg.innerHTML = ''; render();
     }
 
-    function logout() {
-      state.session = null;
-      saveState();
-      loginView.style.display = 'block';
-      appView.style.display = 'none';
-      logoutBtn.style.display = 'none';
-      roleBadge.style.display = 'none';
-    }
+    function logout() { db.session = null; save(); render(); }
 
-    function applyPermissions() {
-      const admin = isAdmin();
-      document.querySelectorAll('.admin-only').forEach(el => {
-        el.style.display = admin ? '' : 'none';
-      });
-      syncNowBtn.style.display = admin ? '' : 'none';
-      roleBadge.style.display = 'inline-block';
-      roleBadge.textContent = admin ? 'مدير المنصة (صلاحيات كاملة)' : 'حساب طالب (قراءة واطلاع فقط)';
-      roleBadge.className = admin ? 'badge cloud' : 'badge student';
-      welcomeText.textContent = مرحباً ${state.session.name} (${state.session.email});
-      permissionHint.textContent = admin
-        ? 'يمكنك إضافة المواد والمحاضرات وملفات PDF وإدارة الحسابات والتمارين ومزامنة Supabase.'
-        : 'وضع القراءة والاطلاع فقط: يمكنك استعراض المحاضرات، فتح ملفات PDF، وحل التمارين المولدة بالذكاء الاصطناعي.';
-    }
-
-    function switchTab(tab) {
-      if (!isAdmin() && ['students', 'attendance', 'settings'].includes(tab)) {
-        tab = 'lectures';
-      }
-      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-      ['lectures', 'ai_exercises', 'subjects', 'students', 'attendance', 'settings'].forEach(id => {
-        const el = document.getElementById('tab-' + id);
-        if (el) el.style.display = id === tab ? 'block' : 'none';
+    function showTab(t) {
+      if (!isAdmin() && (t === 'accounts' || t === 'settings')) t = 'lectures';
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      ['lectures','ai','accounts','settings'].forEach(id => {
+        document.getElementById('tab-' + id).style.display = id === t ? 'block' : 'none';
       });
     }
 
-    function renderCodes() {
-      const firstStu = state.accounts.find(a => a.role === 'student');
-      const code = firstStu?.barcode || 'STU-1001';
-      if (window.JsBarcode) {
-        try { JsBarcode('#barcodeSvg', code, { displayValue: true, height: 48 }); } catch {}
-      }
-      if (window.QRCode) {
-        qrBox.innerHTML = '';
-        try { new QRCode(qrBox, { text: ${waStudentUrl.value}?code=${encodeURIComponent(code)}, width: 110, height: 110 }); } catch {}
-      }
+    function addLecture() {
+      if (!isAdmin() || !lecTitle.value.trim()) return;
+      db.lectures.push({ id: Date.now(), title: lecTitle.value.trim(), day: lecDay.value, pdf: lecPdf.value.trim() });
+      lecTitle.value = ''; lecPdf.value = ''; save(); render();
     }
 
-    function renderApp() {
-      if (!state.session) { logout(); return; }
-      loginView.style.display = 'none';
-      appView.style.display = 'block';
-      logoutBtn.style.display = 'inline-block';
-      applyPermissions();
-
-      sbUrl.value = state.supabase.url || '';
-      sbKey.value = state.supabase.key || '';
-      waPhone.value = state.whatsapp.phone || '';
-      waStudentUrl.value = state.whatsapp.studentUrl || 'https://deanaali978-sys.github.io/academic-platform/';
-
-      renderSubjectSelects();
-      renderLectures();
-      renderAiExercises();
-      renderSubjects();
-      renderAccounts();
-      renderAttendance();
-      renderCodes();
-      initSupabaseClient(false);
-    }
-
-    function renderSubjectSelects() {
-      const opts = state.subjects.map(s => <option value="${s.id}">${s.name}</option>).join('');
-      lecSubject.innerHTML = opts;
-      aiSubject.innerHTML = opts;
-      attSubject.innerHTML = opts;
-      attStudent.innerHTML = state.accounts
-        .filter(a => a.role === 'student')
-        .map(a => <option value="${a.id}">${a.name}</option>).join('');
-    }
-
-    function addSubject() {
+    function delLecture(id) {
       if (!isAdmin()) return;
-      const name = subName.value.trim();
-      const code = subCode.value.trim() || 'SUB';
-      if (!name) return;
-      state.subjects.push({ id: 'sub-' + Date.now(), name, code });
-      subName.value = ''; subCode.value = '';
-      saveState(); renderSubjectSelects(); renderSubjects();
+      db.lectures = db.lectures.filter(x => x.id !== id); save(); render();
     }
 
-    function deleteSubject(id) {
+    function openPdf(url) {
+      if (!url) return alert('لا يوجد رابط PDF');
+      pdfFrame.src = url; pdfBox.style.display = 'block';
+    }
+
+    function genAi() {
+      const tp = aiTopic.value.trim() || 'المادة';
+      aiQ.value = 'تمرين حول ' + tp + ': لخص الفكرة الأساسية مع مثال.';
+      aiA.value = 'نموذج حل يوضح تعريف ' + tp + ' وتطبيقه.';
+    }
+
+    function addAi() {
+      if (!isAdmin() || !aiQ.value.trim()) return;
+      db.ai.unshift({ id: Date.now(), topic: aiTopic.value.trim() || 'تمرين', q: aiQ.value.trim(), a: aiA.value.trim() });
+      aiTopic.value = ''; aiQ.value = ''; aiA.value = ''; save(); render();
+    }
+
+    function addAcc() {
+      if (!isAdmin() || !accEmail.value.trim() || !accPass.value.trim()) return;
+      db.accounts.push({ name: accName.value.trim() || 'مستخدم', email: accEmail.value.trim().toLowerCase(), pass: accPass.value.trim(), role: accRole.value });
+      accName.value = ''; accEmail.value = ''; accPass.value = ''; save(); render();
+    }
+
+    function saveSb() {
       if (!isAdmin()) return;
-      state.subjects = state.subjects.filter(s => s.id !== id);
-      saveState(); renderSubjectSelects(); renderSubjects();
+      db.sb = { url: sbUrl.value.trim(), key: sbKey.value.trim() }; save();
+      sbMsg.innerHTML = '<div class="msg ok">تم حفظ إعدادات Supabase</div>';
     }
 
-    function renderSubjects() {
-      subjectsBody.innerHTML = state.subjects.map(s => `
-        <tr>
-          <td>${s.name}</td>
-          <td><span class="pill">${s.code}</span></td>
-          <td class="admin-only">${isAdmin() ? <button class="danger" onclick="deleteSubject('${s.id}')">حذف</button> : ''}</td>
-        </tr>
-      `).join('');
-      applyPermissions();
+    async function syncSupabase() {
+      if (!isAdmin() || !db.sb.url || !db.sb.key || !window.supabase) return;
+      const c = window.supabase.createClient(db.sb.url, db.sb.key);
+      const { error } = await c.from('ai_exercises').upsert(db.ai.map(x => ({
+        id: String(x.id), subject_id: 'general', topic: x.topic, difficulty: 'متوسط', question: x.q, answer: x.a
+      })));
+      sbMsg.innerHTML = error ? '<div class="msg err">' + error.message + '</div>' : '<div class="msg ok">تمت المزامنة</div>';
     }
 
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    function render() {
+      const logged = !!db.session;
+      loginView.style.display = logged ? 'none' : 'flex';
+      appView.style.display = logged ? 'block' : 'none';
+      logoutBtn.style.display = logged ? 'inline-block' : 'none';
+      if (!logged) return;
+      const adm = isAdmin();
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = adm ? '' : 'none');
+      syncBtn.style.display = adm ? '' : 'none';
+      roleTag.textContent = adm ? 'مدير (تعديل كامل)' : 'طالب (قراءة فقط)';
+      welcomeText.textContent = db.session.name + ' — ' + db.session.email;
+      sbUrl.value = db.sb.url || ''; sbKey.value = db.sb.key || '';
+      lecBody.innerHTML = db.lectures.map(l => '<tr><td>' + l.title + '</td><td>' + l.day + '</td><td>' + (l.pdf ? '<button onclick="openPdf(\'' + l.pdf + '\')">فتح</button>' : '-') + '</td><td class="admin-only">' + (adm ? '<button class="danger" onclick="delLecture(' + l.id + ')">حذف</button>' : '') + '</td></tr>').join('');
+      aiList.innerHTML = db.ai.map(x => '<div class="card"><b>' + x.topic + '</b><p>' + x.q + '</p><details><summary>الحل</summary><p>' + x.a + '</p></details></div>').join('');
+      accBody.innerHTML = db.accounts.map(a => '<tr><td>' + a.name + '</td><td>' + a.email + '</td><td>' + a.role + '</td></tr>').join('');
     }
 
-    async function addLecture() {
-      if (!isAdmin()) return;
-      const title = lecTitle.value.trim();
-      if (!title) return;
-      let pdfData = '';
-      const file = lecPdfFile.files[0];
-      if (file) {
-        if (file.size > 4 * 1024 * 1024) {
-          alert('يفضل أن يكون حجم PDF أقل من 4MB للتخزين المحلي، أو استخدم رابط PDF مباشر.');
-        }
-        pdfData = await readFileAsDataUrl(file);
-      }
-      state.lectures.push({
-        id: 'lec-' + Date.now(),
-        title,
-        subjectId: lecSubject.value,
-        day: lecDay.value,
-        time: lecTime.value.trim() || 'غير محدد',
-        pdfUrl: lecPdfUrl.value.trim(),
-        pdfData
-      });
-      lecTitle.value = ''; lecTime.value = ''; lecPdfUrl.value = ''; lecPdfFile.value = '';
-      saveState(); renderLectures();
-    }
-
-    function deleteLecture(id) {
-      if (!isAdmin()) return;
-      state.lectures = state.lectures.filter(l => l.id !== id);
-      saveState(); renderLectures();
-    }
-
-    function openPdf(lecId) {
-      const lec = state.lectures.find(l => l.id === lecId);
-      if (!lec) return;
-      const src = lec.pdfUrl || lec.pdfData;
-      if (!src) { alert('لا يوجد ملف PDF مرفق بهذه المحاضرة.'); return; }
-      pdfViewerTitle.textContent = معاينة PDF: ${lec.title};
-      pdfFrame.src = src;
-      pdfViewerBox.style.display = 'block';
-      pdfViewerBox.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function closePdf() {
-      pdfFrame.src = '';
-      pdfViewerBox.style.display = 'none';
-    }
-
-    function renderLectures() {
-      const dayFilter = filterDay.value;
-      const list = state.lectures.filter(l => !dayFilter || l.day === dayFilter);
-      lecturesBody.innerHTML = list.map(l => {
-        const sub = state.subjects.find(s => s.id === l.subjectId);
-        const hasPdf = Boolean(l.pdfUrl || l.pdfData);
-        return `
-          <tr>
-            <td><b>${l.title}</b></td>
-            <td>${sub ? sub.name : '-'}</td>
-            <td>${l.day}</td>
-            <td>${l.time}</td>
-            <td>${hasPdf ? <button class="ghost" onclick="openPdf('${l.id}')">فتح PDF</button> : '<span class="muted">لا يوجد</span>'}</td>
-            <td class="admin-only">${isAdmin() ? <button class="danger" onclick="deleteLecture('${l.id}')">حذف</button> : ''}</td>
-          </tr>
-        `;
-      }).join('');
-      applyPermissions();
-    }
-
-    function generateAiDraft() {
-      if (!isAdmin()) return;
-      const topic = aiTopic.value.trim() || 'موضوع المحاضرة';
-      const diff = aiDifficulty.value;
-      aiQuestion.value = تمرين (${diff}) حول "${topic}": اشرح الفكرة الأساسية واكتب مثالاً عملياً واحداً يوضح تطبيقها.;
-      aiAnswer.value = الحل النموذجي: يبدأ بتعريف ${topic}، ثم تحديد المعطيات، وتطبيق القاعدة المطلوبة خطوة بخطوة.;
-    }
-
-    function addAiExercise() {
-      if (!isAdmin()) return;
-      const question = aiQuestion.value.trim();
-      if (!question) return;
-      state.aiExercises.unshift({
-        id: 'ai-' + Date.now(),
-        subjectId: aiSubject.value,
-        topic: aiTopic.value.trim() || 'تمرين تدريبي',
-        difficulty: aiDifficulty.value,
-        question,
-        answer: aiAnswer.value.trim() || 'لا يوجد حل مرفق.'
-      });
-      aiTopic.value = ''; aiQuestion.value = ''; aiAnswer.value = '';
-      saveState(); renderAiExercises();
-    }
-
-    function deleteAiExercise(id) {
-      if (!isAdmin()) return;
-      state.aiExercises = state.aiExercises.filter(x => x.id !== id);
-      saveState(); renderAiExercises();
-    }
-
-    function renderAiExercises() {
-      aiExercisesList.innerHTML = state.aiExercises.map((ex, idx) => {
-        const sub = state.subjects.find(s => s.id === ex.subjectId);
-        return `
-          <div class="card" style="margin-bottom:10px">
-            <div class="row" style="justify-content:space-between">
-              <div>
-                <span class="pill">${sub ? sub.name : 'عام'}</span>
-                <span class="pill">${ex.difficulty}</span>
-                <strong>${ex.topic}</strong>
-              </div>
-              ${isAdmin() ? <button class="danger" onclick="deleteAiExercise('${ex.id}')">حذف</button> : ''}
-            </div>
-            <p style="margin:10px 0 6px"><b>سؤال ${idx + 1}:</b> ${ex.question}</p>
-            <details>
-              <summary class="muted" style="cursor:pointer">عرض الحل النموذجي</summary>
-              <p class="msg ok" style="margin-top:6px">${ex.answer}</p>
-            </details>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function addAccount() {
-      if (!isAdmin()) return;
-      const name = accName.value.trim();
-      const email = accEmail.value.trim().toLowerCase();
-      const password = accPass.value.trim();
-      if (!name || !email || !password) return;
-      state.accounts.push({
-        id: 'acc-' + Date.now(),
-        name, email, password,
-        role: accRole.value,
-        barcode: accBarcode.value.trim()
-      });
-      accName.value = ''; accEmail.value = ''; accPass.value = ''; accBarcode.value = '';
-      saveState(); renderAccounts(); renderSubjectSelects(); renderCodes();
-    }
-
-    function deleteAccount(id) {
-      if (!isAdmin() || id === state.session.id) return;
-      state.accounts = state.accounts.filter(a => a.id !== id);
-      saveState(); renderAccounts(); renderSubjectSelects(); renderCodes();
-    }
-
-    function renderAccounts() {
-      accountsBody.innerHTML = state.accounts.map(a => `
-        <tr>
-          <td>${a.name}</td>
-          <td>${a.email}</td>
-          <td>${a.role === 'admin' ? 'مدير/أستاذ' : 'طالب'}</td>
-          <td>${a.barcode || '-'}</td>
-          <td>${a.id === state.session?.id ? '<span class="muted">الحالي</span>' : <button class="danger" onclick="deleteAccount('${a.id}')">حذف</button>}</td>
-        </tr>
-      `).join('');
-    }
-
-    function addAttendance() {
-      if (!isAdmin()) return;
-      const stu = state.accounts.find(a => a.id === attStudent.value);
-      const sub = state.subjects.find(s => s.id === attSubject.value);
-      if (!stu) return;
-      state.attendance.unshift({
-        id: 'att-' + Date.now(),
-        studentName: stu.name,
-        subjectName: sub ? sub.name : '-',
-        status: attStatus.value,
-        time: new Date().toLocaleString('ar-IQ')
-      });
-      saveState(); renderAttendance();
-    }
-
-    function renderAttendance() {
-      attendanceBody.innerHTML = state.attendance.map(r => `
-        <tr><td>${r.studentName}</td><td>${r.subjectName}</td><td>${r.status}</td><td>${r.time}</td></tr>
-      `).join('');
-    }
-
-    function initSupabaseClient(showStatus) {
-      const url = state.supabase.url?.trim();
-      const key = state.supabase.key?.trim();
-      if (!url || !key || !window.supabase) {
-        syncBadge.textContent = 'تخزين محلي';
-        syncBadge.className = 'badge';
-        return;
-      }
-      sbClient = window.supabase.createClient(url, key);
-      syncBadge.textContent = 'متصل سحابياً';
-      syncBadge.className = 'badge cloud';
-      if (showStatus) sbMsg.innerHTML = '<div class="msg ok">تم حفظ إعدادات Supabase وتفعيل العميل.</div>';
-    }
-
-    function saveSupabase() {
-      if (!isAdmin()) return;
-      state.supabase.url = sbUrl.value.trim().replace(/\/+$/, '');
-      state.supabase.key = sbKey.value.trim();
-      saveState();
-      initSupabaseClient(true);
-    }
-
-    async function syncAll() {
-      if (!isAdmin()) return;
-      if (!sbClient) initSupabaseClient(false);
-      if (!sbClient) {
-        sbMsg.innerHTML = '<div class="msg err">أدخل Supabase URL و Anon Key أولاً.</div>';
-        return;
-      }
-      try {
-        await sbClient.from('subjects').upsert(state.subjects.map(s => ({ id: s.id, name: s.name, code: s.code })));
-        await sbClient.from('ai_exercises').upsert(state.aiExercises.map(x => ({
-          id: x.id,
-          subject_id: x.subjectId,
-          topic: x.topic,
-          difficulty: x.difficulty,
-          question: x.question,
-          answer: x.answer
-        })));
-        sbMsg.innerHTML = '<div class="msg ok">تمت مزامنة المواد والتمارين بنجاح مع Supabase.</div>';
-      } catch (e) {
-        sbMsg.innerHTML = <div class="msg err">تعذر المزامنة: ${e.message || e}</div>;
-      }
-    }
-
-    function copyStudentUrl() {
-      const url = waStudentUrl.value.trim();
-      navigator.clipboard?.writeText(url);
-      alert('تم نسخ رابط الطلاب.');
-    }
-
-    function sendWhatsapp() {
-      state.whatsapp.phone = waPhone.value.trim().replace(/\D/g, '');
-      state.whatsapp.studentUrl = waStudentUrl.value.trim();
-      saveState();
-      const text = encodeURIComponent(رابط المنصة الأكاديمية للطلاب:\n${state.whatsapp.studentUrl});
-      const target = state.whatsapp.phone ? https://wa.me/${state.whatsapp.phone}?text=${text} : https://wa.me/?text=${text};
-      window.open(target, '_blank');
-    }
-
-    renderApp();
+    loginBtn.addEventListener('click', login);
+    render();
   </script>
 </body>
 </html>
