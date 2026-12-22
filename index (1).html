@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المنصة الأكاديمية المتكاملة | لوحة التحكم، المحاضرات، Supabase، واتساب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .reader-sepia { background-color: #f4ecd8 !important; color: #3b2f2f !important; }
+    .reader-dark { background-color: #0f172a !important; color: #e2e8f0 !important; }
+    .reader-light { background-color: #ffffff !important; color: #1e293b !important; }
+    @media print { .no-print { display: none !important; } }
+    .app-sepia { background-color: #f4ecd8 !important; color: #3b2f2f !important; }
+    .app-sepia .bg-white { background-color: #fbf6ea !important; color: #3b2f2f !important; }
+    .app-sepia .bg-slate-50 { background-color: #efe5cf !important; }
+    .app-sepia .border-slate-200 { border-color: #dfd1b2 !important; }
+    .app-dark { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+    .app-dark .bg-white { background-color: #111827 !important; color: #e2e8f0 !important; }
+    .app-dark .bg-slate-50 { background-color: #1e293b !important; }
+    .app-dark .text-slate-900 { color: #f8fafc !important; }
+    .app-dark .text-slate-600, .app-dark .text-slate-500 { color: #94a3b8 !important; }
+    .app-dark .border-slate-200, .app-dark .border-slate-100 { border-color: #334155 !important; }
+
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-20">
+      <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=80" alt="University" class="w-full h-full object-cover" />
+    </div>
+    <div class="relative z-10 w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      <div class="relative hidden md:flex flex-col justify-between p-8 text-white bg-slate-900">
+        <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80" alt="Reading" class="absolute inset-0 w-full h-full object-cover opacity-40" />
+        <div class="relative z-10">
+          <span class="inline-flex items-center gap-2 bg-blue-600/90 text-xs font-bold px-3 py-1.5 rounded-full">
+            <i class="fa-solid fa-graduation-cap"></i> المنصة الأكاديمية المتكاملة
+          </span>
+          <h1 class="text-2xl font-extrabold mt-5 leading-snug">
+            محاضرات الاقتصاد وإدارة الأعمال<br>مع لوحة تحكم وربط سحابي
+          </h1>
+          <p class="text-slate-200 text-xs mt-3 leading-relaxed">
+            تضم المحاضرات الست المرفقة، رفع محاضرات PDF جديدة، لوحة تحكم جانبية، ربط واتساب وSupabase، وإدارة المواد والطلاب والباركود.
+          </p>
+        </div>
+        <div class="relative z-10 grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div class="bg-white/10 backdrop-blur rounded-xl p-2"><i class="fa-solid fa-file-pdf text-red-300 text-lg block mb-1"></i>6 محاضرات</div>
+          <div class="bg-white/10 backdrop-blur rounded-xl p-2"><i class="fa-brands fa-whatsapp text-emerald-300 text-lg block mb-1"></i>واتساب</div>
+          <div class="bg-white/10 backdrop-blur rounded-xl p-2"><i class="fa-solid fa-database text-blue-300 text-lg block mb-1"></i>Supabase</div>
+        </div>
+      </div>
+
+      <div class="p-7 sm:p-9">
+        <h2 class="text-2xl font-extrabold text-slate-900">تسجيل الدخول</h2>
+        <p class="text-xs text-slate-500 mt-1 mb-5">ادخل كطالب أو أستاذ بالبريد الإلكتروني أو الباركود</p>
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+          <button type="button" id="role-prof-btn" onclick="setLoginRole('professor')" class="py-2 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm">
+            <i class="fa-solid fa-chalkboard-user ml-1"></i> أستاذ (لوحة التحكم)
+          </button>
+          <button type="button" id="role-student-btn" onclick="setLoginRole('student')" class="py-2 rounded-lg text-xs font-bold text-slate-600">
+            <i class="fa-solid fa-user-graduate ml-1"></i> طالب
+          </button>
+        </div>
+
+        <div class="flex gap-4 border-b border-slate-200 mb-4 text-xs font-bold">
+          <button type="button" id="method-email-btn" onclick="setLoginMethod('email')" class="pb-2 border-b-2 border-blue-600 text-blue-600">البريد وكلمة المرور</button>
+          <button type="button" id="method-barcode-btn" onclick="setLoginMethod('barcode')" class="pb-2 border-b-2 border-transparent text-slate-500">الباركود</button>
+        </div>
+
+        <form id="login-email-form" onsubmit="handleEmailLogin(event)" class="space-y-3.5">
+          <input id="login-email" type="email" required value="prof@uni.edu" placeholder="البريد الإلكتروني" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="login-password" type="password" required value="123456" placeholder="كلمة المرور" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm shadow">دخول إلى المنصة</button>
+        </form>
+
+        <form id="login-barcode-form" onsubmit="handleBarcodeLogin(event)" class="space-y-3.5 hidden">
+          <input id="login-barcode-input" type="text" required placeholder="مثال: PROF-01 أو STU-1001" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow">دخول بالباركود</button>
+        </form>
+
+        <div id="login-error" class="mt-3 text-xs text-red-600 font-bold hidden"></div>
+
+        <div class="mt-5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+          <div><b>الأستاذ:</b> <code>prof@uni.edu</code> | <code>123456</code> | <code>PROF-01</code></div>
+          <div><b>الطالب:</b> <code>ali@uni.edu</code> | <code>123456</code> | <code>STU-1001</code></div>
+        </div>
+        <div class="mt-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900 flex items-center justify-between gap-2">
+          <span>الطلاب يفتحون الرابط العام مباشرة في Chrome بدون حساب Netlify.</span>
+          <button type="button" onclick="openInChromeHint()" class="underline font-bold shrink-0">كيف أفتح في Chrome؟</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP (WITH LEFT CONTROL PANEL) ==================== -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 h-16 px-4 sm:px-6 flex items-center justify-between no-print">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">المنصة الأكاديمية الذكية</div>
+          <div id="user-role-badge" class="text-[11px] font-bold text-blue-600">حساب الأستاذ</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="supabase-status-pill" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span> تخزين محلي
+        </span>
+        <button onclick="openMobileSidebar()" class="lg:hidden px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+          <i class="fa-solid fa-sliders ml-1"></i> لوحة التحكم
+        </button>
+        <div class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+          <button type="button" onclick="setAppTheme('light')" class="px-2 py-1 rounded-lg hover:bg-white">نهاري</button>
+          <button type="button" onclick="setAppTheme('sepia')" class="px-2 py-1 rounded-lg hover:bg-[#f4ecd8]">مريح</button>
+          <button type="button" onclick="setAppTheme('dark')" class="px-2 py-1 rounded-lg hover:bg-slate-900 hover:text-white">ليلي</button>
+        </div>
+        <button type="button" id="lang-toggle-btn" onclick="toggleLanguage()" class="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200">
+          EN / عربي
+        </button>
+        <button onclick="logout()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold border border-red-200">
+          <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
+        </button>
+      </div>
+    </header>
+
+    <!-- Body Grid: Main Content (Right in RTL) + Control Panel Sidebar (LEFT in RTL) -->
+    <div class="flex-1 flex flex-col lg:flex-row items-stretch justify-center max-w-[1440px] w-full mx-auto min-h-[calc(100vh-4rem)] gap-4 px-2 sm:px-4 py-3">
+      <!-- ==================== LEFT CONTROL PANEL SIDEBAR (في اليسار بصرياً في RTL) ==================== -->
+      <aside id="right-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-slate-900 text-slate-100 p-4 space-y-2 rounded-3xl border border-slate-800 self-start sticky top-20 no-print">
+        <div class="px-3 py-2 mb-1">
+          <div class="text-xs font-bold text-blue-400 uppercase tracking-wider">لوحة التحكم — إدارة: علي خلف شراد</div>
+          <div id="sidebar-user-name" class="font-extrabold text-sm mt-0.5 truncate">علي خلف شراد</div>
+        </div>
+
+        <button onclick="switchTab('lectures')" data-tab="lectures" class="side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white">
+          <i class="fa-solid fa-book-open w-5"></i> المحاضرات (6 مرفقة)
+        </button>
+        <button onclick="switchTab('add-lecture')" data-tab="add-lecture" class="side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-file-circle-plus w-5 text-red-400"></i> إضافة محاضرة PDF
+        </button>
+        <button onclick="switchTab('subjects')" data-tab="subjects" class="side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-layer-group w-5 text-amber-400"></i> إدارة المواد والجدول
+        </button>
+        <button onclick="switchTab('attendance')" data-tab="attendance" class="side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-clipboard-user w-5 text-emerald-400"></i> الحضور والغياب
+        </button>
+        <button id="side-students-btn" onclick="switchTab('students')" data-tab="students" class="side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-users w-5 text-sky-400"></i> الطلاب والباركود
+        </button>
+        <button onclick="switchTab('integrations')" data-tab="integrations" class="side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-plug w-5 text-violet-400"></i> ربط واتساب و Supabase
+        </button>
+
+        <div class="mt-auto pt-4 border-t border-slate-800 space-y-2">
+          <button onclick="quickAttendanceAlert()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bell"></i> إرسال تنبيه حضور
+          </button>
+          <button onclick="copyStudentLink()" class="w-full bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-2">
+            <i class="fa-solid fa-link"></i> نسخ رابط الطلاب (Chrome)
+          </button>
+        </div>
+      </
+
+            <!-- Main Workspace (Right side) -->
+      </aside>
+
+      <main class="flex-1 min-w-0 w-full p-2 sm:p-4 overflow-x-hidden space-y-6">
+        <!-- Centered Control Panel Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800">
+            <i class="fa-solid fa-sliders text-blue-600"></i>
+            <span>لوحة التحكم المركزية — إدارة: علي خلف شراد</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            <button type="button" onclick="switchTab('lectures')" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100">المحاضرات</button>
+            <button type="button" onclick="switchTab('add-lecture')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">+ PDF</button>
+            <button type="button" onclick="switchTab('subjects')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">المواد</button>
+            <button type="button" onclick="switchTab('attendance')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">الحضور</button>
+            <button type="button" onclick="switchTab('students')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">الطلاب</button>
+            <button type="button" onclick="switchTab('integrations')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">الربط</button>
+            <button type="button" onclick="toggleSidePanel()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">إخفاء/إظهار الجانبية</button>
+          </div>
+        </div>
+
+        <!-- Active Alert Banner -->
+        <div id="active-alert-banner" class="hidden rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 text-white p-4 shadow flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-sm" id="banner-alert-title">تنبيه حضور</div>
+            <div class="text-xs text-amber-50" id="banner-alert-msg"></div>
+          </div>
+          <button onclick="openAlertLecture()" class="bg-white text-orange-700 font-bold text-xs px-4 py-2 rounded-xl shrink-0">فتح المحاضرة</button>
+        </div>
+
+        <!-- TAB: LECTURES -->
+        <section id="tab-lectures" class="tab-panel space-y-5">
+          <div class="relative rounded-3xl overflow-hidden bg-slate-900 text-white p-6 sm:p-8 shadow">
+            <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=80" alt="Library" class="absolute inset-0 w-full h-full object-cover opacity-30" />
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-extrabold">المكتبة الأكاديمية والمحاضرات المرفوعة</h1>
+                <p class="text-slate-200 text-xs sm:text-sm mt-1">تم دمج المحاضرات الـ 6 (مبادئ الاقتصاد + إدارة الأعمال) مع إمكانية رفع ملفات PDF جديدة.</p>
+              </div>
+              <div class="flex gap-2.5 text-center shrink-0">
+                <div class="bg-white/15 backdrop-blur rounded-2xl px-4 py-2.5"><div id="stat-lectures" class="text-xl font-extrabold">6</div><div class="text-[10px]">محاضرات</div></div>
+                <div class="bg-white/15 backdrop-blur rounded-2xl px-4 py-2.5"><div id="stat-subjects" class="text-xl font-extrabold">2</div><div class="text-[10px]">مواد</div></div>
+                <div class="bg-white/15 backdrop-blur rounded-2xl px-4 py-2.5"><div id="stat-students" class="text-xl font-extrabold">2</div><div class="text-[10px]">طلاب</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter by Subject -->
+          <div class="flex flex-wrap items-center gap-2" id="subject-filter-bar"></div>
+
+          <!-- Lectures Grid -->
+          <div id="lectures-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB: ADD LECTURE PDF -->
+        <section id="tab-add-lecture" class="tab-panel hidden space-y-5">
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 max-w-3xl">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1"><i class="fa-solid fa-file-pdf text-red-500 ml-1"></i> إضافة محاضرة جديدة (PDF)</h2>
+            <p class="text-xs text-slate-500 mb-5">ارفع ملف PDF من جهازك أو أضف رابطه مع تصنيف المادة والملخص، وسيُحفظ محلياً (أو في Supabase إذا تم ربطه).</p>
+            <form onsubmit="handleAddLecture(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold mb-1">عنوان المحاضرة</label>
+                  <input id="lec-title" type="text" required placeholder="مثال: المحاضرة الخامسة - التضخم" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">المادة الدراسية</label>
+                  <select id="lec-subject-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"></select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold mb-1">اسم الأستاذ / المحاضر</label>
+                  <input id="lec-author" type="text" placeholder="مثال: م.م سيف احمد نعيم" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">رفع ملف PDF من الجهاز</label>
+                  <input id="lec-pdf-file" type="file" accept="application/pdf" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">أو رابط PDF خارجي (اختياري)</label>
+                <input id="lec-pdf-url" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">نص أو ملخص المحاضرة (لوضعية القراءة)</label>
+                <textarea id="lec-summary" rows="4" required placeholder="اكتب ملخص أو محتوى المحاضرة ليظهر في وضع القراءة..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+              </div>
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow">
+                <i class="fa-solid fa-cloud-arrow-up ml-1"></i> حفظ المحاضرة
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB: SUBJECTS -->
+        <section id="tab-subjects" class="tab-panel hidden space-y-5">
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+            <h2 class="text-xl font-extrabold mb-1">إضافة مادة دراسية جديدة</h2>
+            <p class="text-xs text-slate-500 mb-4">ستظهر المادة الجديدة مباشرة في فلتر المحاضرات وجدول المواد وعند رفع PDF جديد.</p>
+            <form onsubmit="handleAddSubject(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <input id="sub-name" type="text" required placeholder="اسم المادة (مثال: محاسبة مالية)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <select id="sub-day" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+                <option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option>
+              </select>
+              <input id="sub-time" type="text" required placeholder="04:00 م - 06:00 م" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <input id="sub-prof" type="text" required placeholder="الأستاذ / القاعة" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm">
+                <i class="fa-solid fa-plus ml-1"></i> إضافة مادة
+              </button>
+            </form>
+          </div>
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-sm text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b"><th class="p-3">المادة</th><th class="p-3">اليوم</th><th class="p-3">الوقت</th><th class="p-3">الأستاذ / القاعة</th><th class="p-3 text-center">إجراء</th></tr>
+              </thead>
+              <tbody id="subjects-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB: STUDENTS -->
+        <section id="tab-students" class="tab-panel hidden space-y-5">
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+            <h2 class="text-xl font-extrabold mb-3">إضافة طالب وتوليد باركود الدخول</h2>
+            <form onsubmit="handleAddStudent(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+              <input id="stu-name" type="text" required placeholder="الاسم الكامل" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <input id="stu-email" type="email" required placeholder="البريد الإلكتروني" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <input id="stu-password" type="text" required placeholder="كلمة المرور" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">إضافة طالب</button>
+            </form>
+          </div>
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-sm text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b"><th class="p-3">الاسم</th><th class="p-3">البريد</th><th class="p-3">كلمة المرور</th><th class="p-3 text-center">الباركود</th><th class="p-3 text-center">إجراء</th></tr>
+              </thead>
+              <tbody id="students-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB: ATTENDANCE -->
+        <section id="tab-attendance" class="tab-panel hidden space-y-5">
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h2 class="text-xl font-extrabold">سجل الحضور والغياب</h2>
+              <button onclick="sendWhatsAppAttendanceReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                <i class="fa-brands fa-whatsapp ml-1"></i> إرسال التقرير عبر واتساب
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b"><th class="p-3">الطالب</th><th class="p-3">المحاضرة</th><th class="p-3">الحالة</th><th class="p-3">الوقت</th></tr>
+                </thead>
+                <tbody id="attendance-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: INTEGRATIONS (WHATSAPP + SUPABASE) -->
+        <section id="tab-integrations" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- WhatsApp Integration -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-emerald-200 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl"><i class="fa-brands fa-whatsapp"></i></div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">ربط الواتساب</h2>
+                <p class="text-xs text-slate-500">إرسال تنبيهات الحضور وروابط المحاضرات عبر واتساب مباشرة</p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">رقم واتساب المجموعة / المشرف (بصيغة دولية بدون +)</label>
+                <input id="wa-phone" type="text" placeholder="مثال: 9647800000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">نص الرسالة السريعة</label>
+                <textarea id="wa-message" rows="3" placeholder="تنبيه: يرجى الدخول للمنصة وقراءة المحاضرة وتسجيل الحضور." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="saveWhatsAppConfig()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl">حفظ الرقم</button>
+                <button onclick="sendWhatsAppCustomMessage()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                  <i class="fa-brands fa-whatsapp ml-1"></i> فتح وإرسال عبر واتساب
+                </button>
+              </div>
+              <div class="pt-3 border-t border-slate-100 space-y-2">
+                <label class="block text-xs font-bold text-slate-700">رابط الطلاب العام (يفتح مباشرة في المتصفح بدون حساب Netlify)</label>
+                <div class="flex gap-2">
+                  <input id="student-public-url" type="url" placeholder="https://your-site.netlify.app" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <button type="button" onclick="copyStudentLink()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">
+                    <i class="fa-solid fa-copy ml-1"></i> نسخ الرابط
+                  </button>
+                  <button type="button" onclick="sendStudentLinkWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">
+                    إرسال للطلاب
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Supabase Integration -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-blue-200 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-database"></i></div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">ربط Supabase السحابي</h2>
+                <p class="text-xs text-slate-500">لمزامنة المحاضرات والطلاب والحضور بين جميع الأجهزة</p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">Supabase Project URL</label>
+                <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Supabase Anon Key</label>
+                <input id="sb-key" type="password" placeholder="eyJhbGciOi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="connectSupabase()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                  <i class="fa-solid fa-plug ml-1"></i> اتصال وحفظ
+                </button>
+                <button onclick="syncWithSupabase()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                  <i class="fa-solid fa-rotate ml-1"></i> مزامنة البيانات
+                </button>
+                <button type="button" onclick="copySupabaseSQL()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3.5 py-2.5 rounded-xl">
+                  <i class="fa-solid fa-code ml-1"></i> نسخ SQL الجداول
+                </button>
+              </div>
+              <div id="sb-msg" class="text-xs font-bold text-slate-500">الحالة: يعمل حالياً بالتخزين المحلي (LocalStorage).</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>/div>
+  </div>
+
+  <!-- Mobile Sidebar Drawer -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex justify-end lg:hidden">
+    <div class="w-72 bg-slate-900 text-white h-full p-4 space-y-2 flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <span class="font-extrabold text-sm">لوحة التحكم</span>
+        <button onclick="closeMobileSidebar()" class="text-slate-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <button onclick="switchTab('lectures'); closeMobileSidebar()" class="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold">المحاضرات</button>
+      <button onclick="switchTab('add-lecture'); closeMobileSidebar()" class="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold">إضافة محاضرة PDF</button>
+      <button onclick="switchTab('subjects'); closeMobileSidebar()" class="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold">إدارة المواد</button>
+      <button onclick="switchTab('attendance'); closeMobileSidebar()" class="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold">الحضور والغياب</button>
+      <button onclick="switchTab('students'); closeMobileSidebar()" class="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold">الطلاب والباركود</button>
+      <button onclick="switchTab('integrations'); closeMobileSidebar()" class="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold">ربط واتساب و Supabase</button>
+    </div>
+  </div>
+
+  <!-- ==================== READING MODE MODAL ==================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden flex flex-col reader-light">
+    <div class="h-1 bg-slate-200 w-full"><div id="reader-progress" class="h-full bg-blue-600 w-0"></div></div>
+    <div class="px-4 py-3 border-b border-current/10 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex items-center gap-2">
+        <button onclick="closeReader()" class="px-3 py-1.5 rounded-lg border border-current/20 text-xs font-bold">رجوع</button>
+        <span id="reader-header-title" class="font-extrabold text-sm truncate max-w-[200px] sm:max-w-md"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+        <button onclick="recordLectureAttendance()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg">
+          <i class="fa-solid fa-check ml-1"></i> تسجيل حضوري
+        </button>
+        <button onclick="shareCurrentLectureWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg">
+          <i class="fa-brands fa-whatsapp ml-1"></i> واتساب
+        </button>
+        <button onclick="changeFontSize(-2)" class="w-8 h-8 rounded-lg border border-current/20">A-</button>
+        <button onclick="changeFontSize(2)" class="w-8 h-8 rounded-lg border border-current/20">A+</button>
+        <button onclick="setReaderTheme('light')" class="px-2 py-1.5 rounded-lg bg-white text-slate-900 border">نهاري</button>
+        <button onclick="setReaderTheme('sepia')" class="px-2 py-1.5 rounded-lg bg-[#f4ecd8] text-[#3b2f2f] border">مريح</button>
+        <button onclick="setReaderTheme('dark')" class="px-2 py-1.5 rounded-lg bg-slate-900 text-white border">ليلي</button>
+      </div>
+    </div>
+    <div id="reader-scroll" onscroll="updateReaderProgress()" class="flex-1 overflow-y-auto px-4 sm:px-6 py-8">
+      <article class="max-w-3xl mx-auto space-y-5">
+        <div id="reader-attend-status" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"></div>
+        <span id="reader-badge" class="inline-block text-xs font-bold bg-blue-600 text-white px-3 py-1 rounded-full"></span>
+        <h1 id="reader-title" class="text-2xl sm:text-3xl font-extrabold leading-snug"></h1>
+        <div id="reader-author" class="text-xs opacity-75"></div>
+        <div id="reader-pdf-box" class="hidden"></div>
+        <div id="reader-body" class="leading-loose space-y-4" style="font-size: 18px;"></div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DEFAULT REAL LECTURES FROM USER PDFs ====================
+    const DEFAULT_LECTURES = [
+      {
+        id: 1,
+        title: 'المحاضرة الأولى - مبادئ الاقتصاد (علم الاقتصاد والمشكلة الاقتصادية)',
+        subject: 'مبادئ الاقتصاد',
+        author: 'م.م سيف احمد نعيم - 2026',
+        pdfName: 'محاضرة اولى مادة الاقتصاد_2.pdf',
+        pages: 6,
+        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+        content: [
+          'علم الاقتصاد: العلم الذي يبحث عن أفضل سبل لاستخدام الموارد الاقتصادية المتاحة لتلبية احتياجات ورغبات الأفراد والمجتمعات من السلع والخدمات، كما يُعرف بأنه العلم الذي يهتم بإيجاد حلول للمشكلات الاقتصادية التي تواجه الفرد أو المجتمع.',
+          'خصائص الحاجات الإنسانية: متعددة ومختلفة، متغيرة ومتزايدة بتغير الزمان والمكان، ومتجددة.',
+          'المشكلة الاقتصادية تتمثل في عنصرين أساسيين: (1) تعدد الحاجات وتجددها المستمر، (2) ندرة الموارد الاقتصادية المتاحة بالمقارنة بالحاجات المتعددة كما أنها ليست مجانية.',
+          'الموارد الاقتصادية (عناصر الإنتاج) وعوائدها:\n• العمل: المجهود العضلي والذهني للإنسان، وعائده الأجر أو الراتب.\n• الموارد الطبيعية (الأرض): كل ما على سطحها أو في باطنها أو فوقها من موارد ومعادن، وعائدها الإيجار أو الريع.\n• رأس المال: الموارد التي أنتجها الإنسان للمساعدة في الإنتاج كالآلات والمعدات والمباني، وعائده معدل الفائدة.\n• التنظيم (المنظم): مالك المشروع أو الإدارة، وعائده الربح.'
+        ]
+      },
+      {
+        id: 2,
+        title: 'المحاضرة الثانية - مبادئ الاقتصاد (الطلب ومرونة الطلب)',
+        subject: 'مبادئ الاقتصاد',
+        author: 'م.م سيف احمد نعيم - 2026',
+        pdfName: 'المحاضرة الثانية مادة الاقتصاد_2.pdf',
+        pages: 10,
+        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+        content: [
+          'الطلب (Demand): رغبة مدعمة بقدرة على الشراء. والكمية المطلوبة تشير إلى الكميات المختلفة من سلعة أو خدمة التي يرغب ويقدر المستهلك على شرائها عند أسعار مختلفة خلال فترة زمنية معينة.',
+          'قانون الطلب: مع افتراض بقاء العوامل الأخرى ثابتة، توجد علاقة عكسية بين سعر السلعة الأصلية والكمية المطلوبة منها. ومنحنى الطلب يوضح هذه العلاقة العكسية بيانياً.',
+          'العوامل المحددة للطلب: (1) السعر (سعر السلعة نفسها، السلع البديلة، السلع المكملة، توقعات الأسعار)، (2) ذوق وتفضيل المستهلك، (3) دخل المستهلك (السلعة العادية تزداد بزيادة الدخل مثل اللحوم، والسلعة الدنيا/الشعبية تنخفض بزيادة الدخل).',
+          'مرونة الطلب: السعرية (مدى تأثر الكمية بالتغير في السعر)، الدخلية، والمتقاطعة. وتُقاس بقسمة التغير النسبي في الكمية المطلوبة على التغير النسبي في الثمن.',
+          'أنواع المرونة: عديم المرونة (=0)، لا نهائي المرونة، مرن (>1)، غير مرن (<1)، متكافئ المرونة (=1). ومحدداتها: وجود البدائل، مدى ضرورة السلعة، ونسبة الإنفاق من الدخل.'
+        ]
+      },
+      {
+        id: 3,
+        title: 'المحاضرة الثالثة - مبادئ الاقتصاد (العرض ومرونة العرض)',
+        subject: 'مبادئ الاقتصاد',
+        author: 'م.م سيف احمد نعيم - 2026',
+        pdfName: 'المحاضرة الثالثة مادة الاقتصاد_2.pdf',
+        pages: 8,
+        image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+        content: [
+          'العرض: رغبة مدعمة بقدرة على الإنتاج أو البيع. والكمية المعروضة هي الكميات التي يرغب ويقدر المنتجون على إنتاجها أو بيعها في سوق معين وعند سعر معين.',
+          'قانون العرض: يوضح العلاقة الطردية بين سعر السلعة الأصلية كمتغير مستقل والكمية المعروضة كمتغير تابع مع بقاء العوامل الأخرى ثابتة.',
+          'العوامل الأخرى المؤثرة في العرض:\n• أسعار عوامل الإنتاج (تكلفة الإنتاج): علاقة عكسية.\n• التقدم التكنولوجي: يخفض التكاليف ويزيد العرض (علاقة طردية).\n• الضرائب والإعانات: الضرائب علاقة عكسية، والإعانات الحكومية علاقة طردية.\n• عدد البائعين: علاقة طردية.\n• توقعات الأسعار: توقع ارتفاع السعر يخفض العرض الحالي (علاقة عكسية).',
+          'مرونة العرض السعرية: تُقاس بقسمة التغير النسبي في الكمية المعروضة على التغير النسبي في الثمن.'
+        ]
+      },
+      {
+        id: 4,
+        title: 'المحاضرة الرابعة - مبادئ الاقتصاد (الأسواق والمنافسة الكاملة)',
+        subject: 'مبادئ الاقتصاد',
+        author: 'م.م سيف احمد نعيم - 2026',
+        pdfName: 'محاضرة الرابعة مادة الاقتصاد_2.pdf',
+        pages: 6,
+        image: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
+        content: [
+          'السوق: مكان التقاء البائعين والمشترين أو محل التقاء جانب الطلب مع جانب العرض. ويتكون من البائعين والمنتجين والسلعة محل التعامل.',
+          'أنواع الأسواق الاقتصادية: (1) المنافسة الكاملة، (2) الاحتكار التام، (3) المنافسة الاحتكارية، (4) احتكار القلة.',
+          'خصائص سوق المنافسة الكاملة: وجود عدد كبير جداً من المشترين والبائعين، تجانس وحدات السلعة، حرية الدخول والخروج من السوق، وتوفر المعلومات بشكل كامل.',
+          'توازن المنشأة في سوق المنافسة الكاملة: يتحقق عندما تتساوى التكلفة الحدية (MC) مع الإيراد الحدي (MR=P) في الجزء الصاعد من منحنى التكلفة الحدية بعد تقاطعها مع متوسط التكلفة الكلية (ATC).'
+        ]
+      },
+      {
+        id: 5,
+        title: 'الفصل الأول - إدارة الأعمال (طبيعة الإدارة ومهام المدير)',
+        subject: 'مبادئ إدارة الأعمال',
+        author: 'إدارة الأعمال - الفصل الأول',
+        pdfName: 'محاضره ادارة الاعمال_2.pdf',
+        pages: 10,
+        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80',
+        content: [
+          'تعريف الإدارة: عملية التخطيط واتخاذ القرار، التنظيم، القيادة والتحفيز، والرقابة التي تمارس في المنظمة لتحويل الموارد البشرية والمادية والمالية والمعلوماتية إلى مخرجات بكفاءة وفاعلية.',
+          'الأنشطة الأساسية في المنشأة: (1) إدارة العمليات (Operations)، (2) إدارة التسويق (Marketing)، (3) الإدارة المالية (Financial)، (4) إدارة الموارد البشرية (HRM). إضافة إلى الأنشطة المساعدة: الإدارة العليا، البحث والتطوير، العلاقات العامة، والخدمات المساعدة.',
+          'المهارات الإدارية الخمس: الفنية، التفاعلية (العلاقات الإنسانية)، الإدراكية، التشخيصية، والتحليلية. ومصادرها التعليم والتجربة العملية.',
+          'الأدوار العشرة للمدير: التفاعلية (الرأس، القائد، حلقة الوصل)، المعلوماتية (المرقاب، المرسال، الناطق)، والقرارية (المنظم، معالج الارتباكات، موزع الموارد، المفاوض).',
+          'مستويات الإدارة: الإدارة العليا (خطط طويلة الأجل)، الإدارة الوسطى (خطط متوسطة الأجل)، والإدارة المباشرة/الإشرافية (خطط تشغيلية).'
+        ]
+      },
+      {
+        id: 6,
+        title: 'الفصل الثاني - إدارة الأعمال (تطور الفكر الإداري)',
+        subject: 'مبادئ إدارة الأعمال',
+        author: 'إدارة الأعمال - الفصل الثاني',
+        pdfName: 'محاضره ثانيه ادارة اعمال_2.pdf',
+        pages: 10,
+        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80',
+        content: [
+          'أولاً: المدرسة التقليدية (الكلاسيكية) وتضم ثلاثة فروع:\n1- الإدارة العلمية (فردريك تايلر 1856-1915): زيادة الإنتاجية بالتحليل العلمي والحوافز الاقتصادية.\n2- التقسيمات الإدارية (هنري فايول 1841-1925): وظائف المدير الخمس والـ 14 قاعدة إدارية.\n3- المدرسة البيروقراطية (ماكس فيبر 1864-1920): السلطة الرشيدة، تقسيم العمل، التدوين، والفصل بين الملكية والإدارة.',
+          'ثانياً: المدرسة الإنسانية (السلوكية): دراسات هوثرون والتون مايو (أثر العلاقات الإنسانية)، ميري باركر فولت (الجماعة)، جستر بارنارد (المنظومة التعاونية)، ونظرية X و Y لدوكلاس ماكريكر.',
+          'ثالثاً: المدرسة المعاصرة:\n• نظرية المنظومات المفتوحة: المدخلات، العمليات، المخرجات، والتغذية العكسية.\n• الإدارة اليابانية ونظرية Z (وليام أوجي): التوظيف مدى الحياة، القرارات الجماعية، وحلقات السيطرة النوعية.\n• الإدارة الموقفية/الظرفية: لا توجد طريقة مثلى واحدة تصلح لجميع المواقف.'
+        ]
+      }
+    ];
+
+    const DEFAULT_SUBJECTS = [
+      { id: 1, name: 'مبادئ الاقتصاد', day: 'الأحد', time: '04:00 م - 06:00 م', prof: 'م.م سيف احمد نعيم' },
+      { id: 2, name: 'مبادئ إدارة الأعمال', day: 'الاثنين', time: '06:00 م - 08:00 م', prof: 'قسم الإدارة' }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      { id: 1, name: 'علي خلف شراد', email: 'ali@uni.edu', password: '123456', barcode: 'STU-1001', role: 'student' },
+      { id: 2, name: 'سارة محمد كريم', email: 'sara@uni.edu', password: '123456', barcode: 'STU-1002', role: 'student' }
+    ];
+
+    const DEFAULT_PROF = { name: 'علي خلف شراد', email: 'prof@uni.edu', password: '123456', barcode: 'PROF-01', role: 'professor' };
+
+    // ==================== STATE ====================
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    let lectures = safeLoad('acad_v3_lectures', DEFAULT_LECTURES);
+    let subjects = safeLoad('acad_v3_subjects', DEFAULT_SUBJECTS);
+    let students = safeLoad('acad_v3_students', DEFAULT_STUDENTS);
+    let attendanceLogs = safeLoad('acad_v3_attendance', []);
+    let waConfig = safeLoad('acad_v3_wa', { phone: '', message: 'تنبيه: يرجى الدخول للمنصة وقراءة المحاضرة وتسجيل الحضور.' });
+    let sbConfig = safeLoad('acad_v3_sb', { url: '', key: '' });
+    let activeAlert = safeLoad('acad_v3_alert', null);
+
+    let currentUser = null;
+    let currentLecture = null;
+    let activeFilter = 'الكل';
+    let loginRole = 'professor';
+    let readerFontSize = 18;
+    let supabaseClient = null;
+
+    function persist() {
+      localStorage.setItem('acad_v3_lectures', JSON.stringify(lectures));
+      localStorage.setItem('acad_v3_subjects', JSON.stringify(subjects));
+      localStorage.setItem('acad_v3_students', JSON.stringify(students));
+      localStorage.setItem('acad_v3_attendance', JSON.stringify(attendanceLogs));
+      localStorage.setItem('acad_v3_wa', JSON.stringify(waConfig));
+      localStorage.setItem('acad_v3_sb', JSON.stringify(sbConfig));
+      localStorage.setItem('acad_v3_alert', JSON.stringify(activeAlert));
+    }
+
+    // ==================== LOGIN ====================
+    function setLoginRole(role) {
+      loginRole = role;
+      document.getElementById('role-prof-btn').className = role === 'professor' ? 'py-2 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm' : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('role-student-btn').className = role === 'student' ? 'py-2 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm' : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+    }
+    function setLoginMethod(m) {
+      document.getElementById('login-email-form').classList.toggle('hidden', m !== 'email');
+      document.getElementById('login-barcode-form').classList.toggle('hidden', m !== 'barcode');
+    }
+    function handleEmailLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+      if (loginRole === 'professor' && email === DEFAULT_PROF.email && pass === DEFAULT_PROF.password) return enterApp(DEFAULT_PROF);
+      const stu = students.find(s => s.email.toLowerCase() === email && s.password === pass);
+      if (stu) return enterApp(stu);
+      const err = document.getElementById('login-error');
+      err.textContent = 'بيانات الدخول غير صحيحة.';
+      err.classList.remove('hidden');
+    }
+    function handleBarcodeLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('login-barcode-input').value.trim().toUpperCase();
+      if (code === DEFAULT_PROF.barcode) return enterApp(DEFAULT_PROF);
+      const stu = students.find(s => s.barcode.toUpperCase() === code);
+      if (stu) return enterApp(stu);
+      const err = document.getElementById('login-error');
+      err.textContent = 'الباركود غير مسجل.';
+      err.classList.remove('hidden');
+    }
+    function enterApp(user) {
+      currentUser = user;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('user-role-badge').textContent = user.role === 'professor' ? 'حساب الأستاذ (صلاحية كاملة)' : 'حساب طالب';
+      document.getElementById('sidebar-user-name').textContent = user.name;
+      document.getElementById('wa-phone').value = waConfig.phone || '';
+      document.getElementById('wa-message').value = waConfig.message || '';
+      document.getElementById('sb-url').value = sbConfig.url || '';
+      document.getElementById('sb-key').value = sbConfig.key || '';
+      if (sbConfig.url && sbConfig.key) initSupabaseClient();
+      renderAll();
+      switchTab('lectures');
+    }
+    function logout() {
+      currentUser = null;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById('tab-' + tab); if (panel) panel.classList.remove('hidden');
+      document.querySelectorAll('.side-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white'
+          : 'side-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800';
+      });
+    }
+    function openMobileSidebar() { document.getElementById('mobile-drawer').classList.remove('hidden'); }
+    function closeMobileSidebar() { document.getElementById('mobile-drawer').classList.add('hidden'); }
+
+    // ==================== RENDER ALL ====================
+    function renderAll() {
+      document.getElementById('stat-lectures').textContent = lectures.length;
+      document.getElementById('stat-subjects').textContent = subjects.length;
+      document.getElementById('stat-students').textContent = students.length;
+      renderFilters();
+      renderLectures();
+      renderSubjects();
+      renderStudents();
+      renderAttendance();
+      renderAlertBanner();
+    }
+
+    function renderFilters() {
+      const names = ['الكل', ...subjects.map(s => s.name)];
+      document.getElementById('subject-filter-bar').innerHTML = names.map(n => `
+        <button onclick="activeFilter='${n}'; renderFilters(); renderLectures();" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeFilter === n ? 'bg-blue-600 text-white shadow' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">${n}</button>
+      `).join('');
+      document.getElementById('lec-subject-select').innerHTML = subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+    }
+
+    function renderLectures() {
+      const list = activeFilter === 'الكل' ? lectures : lectures.filter(l => l.subject === activeFilter);
+      document.getElementById('lectures-grid').innerHTML = list.map(l => `
+        <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-md transition flex flex-col">
+          <div class="relative h-40 overflow-hidden bg-slate-900">
+            <img src="${l.image || 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80'}" alt="${l.title}" class="w-full h-full object-cover opacity-85" />
+            <span class="absolute top-3 right-3 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${l.subject}</span>
+            ${l.pdfName ? `<span class="absolute bottom-2 left-2 bg-red-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md"><i class="fa-solid fa-file-pdf ml-1"></i>PDF</span>` : ''}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-sm leading-snug">${l.title}</h3>
+              <div class="text-[11px] text-slate-500 mt-1">${l.author || ''} ${l.pages ? `• ${l.pages} صفحات` : ''}</div>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 gap-2">
+              <button onclick="openReader(${l.id})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-xl">
+                <i class="fa-solid fa-book-open-reader ml-1"></i> قراءة وتسجيل حضور
+              </button>
+              <button onclick="deleteLecture(${l.id})" class="px-2.5 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs" title="حذف">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== ADD LECTURE PDF ====================
+    function handleAddLecture(e) {
+      e.preventDefault();
+      const title = document.getElementById('lec-title').value.trim();
+      const subject = document.getElementById('lec-subject-select').value;
+      const author = document.getElementById('lec-author').value.trim() || currentUser.name;
+      const pdfUrl = document.getElementById('lec-pdf-url').value.trim();
+      const summary = document.getElementById('lec-summary').value.trim();
+      const fileInput = document.getElementById('lec-pdf-file');
+      const file = fileInput.files[0];
+
+      const pushLecture = (dataUrl, fileName) => {
+        lectures.unshift({
+          id: Date.now(),
+          title,
+          subject,
+          author,
+          pdfName: fileName || (pdfUrl ? 'ملف PDF خارجي' : ''),
+          pdfUrl: pdfUrl || dataUrl || '',
+          image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
+          content: summary.split('\n').filter(Boolean)
+        });
+        persist();
+        renderAll();
+        e.target.reset();
+        switchTab('lectures');
+        alert('تمت إضافة المحاضرة بنجاح!');
+      };
+
+      if (file && file.size < 2.5 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = () => pushLecture(reader.result, file.name);
+        reader.readAsDataURL(file);
+      } else {
+        pushLecture('', file ? file.name : '');
+      }
+    }
+
+    function deleteLecture(id) {
+      if (!confirm('هل تريد حذف هذه المحاضرة؟')) return;
+      lectures = lectures.filter(l => l.id !== id);
+      persist();
+      renderAll();
+    }
+
+    // ==================== SUBJECTS ====================
+    function handleAddSubject(e) {
+      e.preventDefault();
+      subjects.push({
+        id: Date.now(),
+        name: document.getElementById('sub-name').value.trim(),
+        day: document.getElementById('sub-day').value,
+        time: document.getElementById('sub-time').value.trim(),
+        prof: document.getElementById('sub-prof').value.trim()
+      });
+      persist();
+      renderAll();
+      e.target.reset();
+    }
+    function deleteSubject(id) {
+      subjects = subjects.filter(s => s.id !== id);
+      persist();
+      renderAll();
+    }
+    function renderSubjects() {
+      document.getElementById('subjects-table-body').innerHTML = subjects.map(s => `
+        <tr>
+          <td class="p-3 font-bold">${s.name}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-bold">${s.day}</span></td>
+          <td class="p-3 text-slate-600">${s.time}</td>
+          <td class="p-3 text-slate-600">${s.prof}</td>
+          <td class="p-3 text-center"><button onclick="deleteSubject(${s.id})" class="text-red-500 text-xs bg-red-50 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== STUDENTS ====================
+    function handleAddStudent(e) {
+      e.preventDefault();
+      students.push({
+        id: Date.now(),
+        name: document.getElementById('stu-name').value.trim(),
+        email: document.getElementById('stu-email').value.trim(),
+        password: document.getElementById('stu-password').value.trim(),
+        barcode: `STU-${1001 + students.length}`,
+        role: 'student'
+      });
+      persist();
+      renderAll();
+      e.target.reset();
+    }
+    function deleteStudent(id) {
+      students = students.filter(s => s.id !== id);
+      persist();
+      renderAll();
+    }
+    function renderStudents() {
+      document.getElementById('students-table-body').innerHTML = students.map(s => `
+        <tr>
+          <td class="p-3 font-bold">${s.name}</td>
+          <td class="p-3 text-slate-600">${s.email}</td>
+          <td class="p-3"><code class="bg-slate-100 px-2 py-0.5 rounded text-xs">${s.password}</code></td>
+          <td class="p-3 text-center"><svg id="bc-${s.id}" class="mx-auto"></svg></td>
+          <td class="p-3 text-center"><button onclick="deleteStudent(${s.id})" class="text-red-500 text-xs bg-red-50 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('');
+      students.forEach(s => {
+        try { JsBarcode(`#bc-${s.id}`, s.barcode, { format: 'CODE128', height: 32, width: 1.4, fontSize: 11, margin: 2 }); } catch (e) {}
+      });
+    }
+
+    // ==================== READER & ATTENDANCE ====================
+    function openReader(id) {
+      const lec = lectures.find(l => l.id === id);
+      if (!lec) return;
+      currentLecture = lec;
+      document.getElementById('reader-header-title').textContent = lec.title;
+      document.getElementById('reader-title').textContent = lec.title;
+      document.getElementById('reader-badge').textContent = lec.subject;
+      document.getElementById('reader-author').textContent = `${lec.author || ''} ${lec.pdfName ? `| الملف: ${lec.pdfName}` : ''}`;
+      document.getElementById('reader-body').innerHTML = lec.content.map(p => `<p class="whitespace-pre-line">${p}</p>`).join('');
+
+      const pdfBox = document.getElementById('reader-pdf-box');
+      if (lec.pdfUrl) {
+        pdfBox.classList.remove('hidden');
+        pdfBox.innerHTML = `<a href="${lec.pdfUrl}" target="_blank" class="inline-flex items-center gap-2 bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-xl"><i class="fa-solid fa-file-pdf"></i> فتح / تحميل ملف PDF الأصلي</a>`;
+      } else {
+        pdfBox.classList.add('hidden');
+      }
+
+      document.getElementById('reader-modal').classList.remove('hidden');
+      document.getElementById('reader-scroll').scrollTop = 0;
+      updateReaderAttendStatus();
+      updateReaderProgress();
+    }
+    function closeReader() { document.getElementById('reader-modal').classList.add('hidden'); }
+    function changeFontSize(d) {
+      readerFontSize = Math.min(28, Math.max(14, readerFontSize + d));
+      document.getElementById('reader-body').style.fontSize = readerFontSize + 'px';
+    }
+    function setReaderTheme(t) {
+      const m = document.getElementById('reader-modal');
+      m.classList.remove('reader-light', 'reader-sepia', 'reader-dark');
+      m.classList.add('reader-' + t);
+    }
+    function updateReaderProgress() {
+      const el = document.getElementById('reader-scroll');
+      const max = el.scrollHeight - el.clientHeight;
+      document.getElementById('reader-progress').style.width = (max > 0 ? Math.round((el.scrollTop / max) * 100) : 100) + '%';
+    }
+    function recordLectureAttendance() {
+      if (!currentUser || !currentLecture) return;
+      const now = new Date().toLocaleString('ar-IQ');
+      attendanceLogs.unshift({
+        id: Date.now(),
+        studentName: currentUser.name,
+        lectureTitle: currentLecture.title,
+        status: 'حاضر',
+        time: now
+      });
+      persist();
+      renderAttendance();
+      updateReaderAttendStatus();
+      alert('تم تسجيل حضورك بنجاح!');
+    }
+    function updateReaderAttendStatus() {
+      const box = document.getElementById('reader-attend-status');
+      const rec = attendanceLogs.find(a => a.studentName === currentUser?.name && a.lectureTitle === currentLecture?.title);
+      if (rec) {
+        box.classList.remove('hidden');
+        box.textContent = `تم تسجيل حضورك على هذه المحاضرة بتاريخ: ${rec.time}`;
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+    function renderAttendance() {
+      document.getElementById('attendance-table-body').innerHTML = attendanceLogs.length ? attendanceLogs.map(r => `
+        <tr>
+          <td class="p-3 font-bold">${r.studentName}</td>
+          <td class="p-3">${r.lectureTitle}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">${r.status}</span></td>
+          <td class="p-3 text-xs text-slate-500">${r.time}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد سجلات حضور بعد</td></tr>';
+    }
+    function quickAttendanceAlert() {
+      if (!lectures.length) return;
+      activeAlert = { lectureId: lectures[0].id, title: `تنبيه حضور: ${lectures[0].title}`, message: 'يرجى فتح المحاضرة وتسجيل الحضور الآن.' };
+      persist();
+      renderAlertBanner();
+      alert('تم تفعيل تنبيه الحضور!');
+    }
+    function renderAlertBanner() {
+      const b = document.getElementById('active-alert-banner');
+      if (activeAlert) {
+        b.classList.remove('hidden');
+        document.getElementById('banner-alert-title').textContent = activeAlert.title;
+        document.getElementById('banner-alert-msg').textContent = activeAlert.message;
+      } else b.classList.add('hidden');
+    }
+    function openAlertLecture() { if (activeAlert) openReader(activeAlert.lectureId); }
+    function getStudentPublicUrl() {
+      const inputEl = document.getElementById('student-public-url');
+      const saved = localStorage.getItem('acad_v3_public_url') || '';
+      const val = (inputEl && inputEl.value.trim()) || saved || (window.location.origin + window.location.pathname);
+      if (inputEl && inputEl.value.trim()) {
+        localStorage.setItem('acad_v3_public_url', inputEl.value.trim());
+      }
+      return val;
+    }
+    function copyStudentLink() {
+      const url = getStudentPublicUrl();
+      navigator.clipboard?.writeText(url).then(() => {
+        alert('تم نسخ رابط الطلاب العام:\n' + url + '\nيمكن للطلاب فتحه مباشرة في Google Chrome بدون حساب Netlify.');
+      }).catch(() => {
+        prompt('انسخ رابط الطلاب العام:', url);
+      });
+    }
+    function sendStudentLinkWhatsApp() {
+      const url = getStudentPublicUrl();
+      const msg = 'رابط المنصة الأكاديمية (افتحه في Google Chrome بدون أي حساب استضافة):\n' + url;
+      window.open(`https://wa.me/${waConfig.phone || ''}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+    function openInChromeHint() {
+      alert('على أندرويد: اضغط القائمة (⋮) في واتساب ثم اختر "فتح في Chrome".\nعلى آيفون: اضغط أيقونة المشاركة ثم "فتح في Safari/Chrome" أو "إضافة إلى الشاشة الرئيسية".');
+    }
+    function initPublicUrlField() {
+      const el = document.getElementById('student-public-url');
+      if (el) {
+        const saved = localStorage.getItem('acad_v3_public_url');
+        el.value = saved || (window.location.origin && window.location.origin !== 'null' ? window.location.origin + window.location.pathname : '');
+      }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      initPublicUrlField();
+      setAppTheme(appTheme);
+      applyLanguage();
+    });
+
+    // ==================== WHATSAPP INTEGRATION ====================
+    function saveWhatsAppConfig() {
+      waConfig.phone = document.getElementById('wa-phone').value.trim().replace(/\D/g, '');
+      waConfig.message = document.getElementById('wa-message').value.trim();
+      persist();
+      alert('تم حفظ إعدادات الواتساب.');
+    }
+    function sendWhatsAppCustomMessage() {
+      saveWhatsAppConfig();
+      const url = `https://wa.me/${waConfig.phone}?text=${encodeURIComponent(waConfig.message)}`;
+      window.open(url, '_blank');
+    }
+    function shareCurrentLectureWhatsApp() {
+      if (!currentLecture) return;
+      const txt = `محاضرة: ${currentLecture.title}\nالمادة: ${currentLecture.subject}\n${currentLecture.pdfUrl || ''}`;
+      window.open(`https://wa.me/${waConfig.phone || ''}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+    function sendWhatsAppAttendanceReport() {
+      const lines = attendanceLogs.slice(0, 15).map(a => `- ${a.studentName} | ${a.status} | ${a.time}`).join('\n');
+      const txt = `تقرير الحضور من المنصة الأكاديمية:\n${lines || 'لا توجد سجلات بعد'}`;
+      window.open(`https://wa.me/${waConfig.phone || ''}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    // ==================== SUPABASE INTEGRATION (FULL SYNC & SQL HELPER) ====================
+    const SUPABASE_SQL_SCHEMA = `
+create table if not exists public.subjects (
+  id bigint primary key,
+  name text not null,
+  day text,
+  time text,
+  prof text
+);
+create table if not exists public.lectures (
+  id bigint primary key,
+  title text not null,
+  subject text not null,
+  author text,
+  pdf_name text,
+  pdf_url text,
+  pages int,
+  image text,
+  content jsonb default '[]'::jsonb
+);
+create table if not exists public.students (
+  id bigint primary key,
+  name text not null,
+  email text not null,
+  password text not null,
+  barcode text not null,
+  role text default 'student'
+);
+create table if not exists public.attendance_logs (
+  id bigint primary key,
+  student_name text not null,
+  lecture_title text not null,
+  status text default 'حاضر',
+  recorded_at text
+);
+alter table public.subjects enable row level security;
+alter table public.lectures enable row level security;
+alter table public.students enable row level security;
+alter table public.attendance_logs enable row level security;
+create policy "anon_all_subjects" on public.subjects for all using (true) with check (true);
+create policy "anon_all_lectures" on public.lectures for all using (true) with check (true);
+create policy "anon_all_students" on public.students for all using (true) with check (true);
+create policy "anon_all_attendance" on public.attendance_logs for all using (true) with check (true);
+`.trim();
+
+    function initSupabaseClient() {
+      try {
+        if (!window.supabase || !sbConfig.url || !sbConfig.key) return;
+        supabaseClient = window.supabase.createClient(sbConfig.url, sbConfig.key, {
+          auth: { persistSession: true, autoRefreshToken: true }
+        });
+        const pill = document.getElementById('supabase-status-pill');
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> متصل بـ Supabase';
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+        document.getElementById('sb-msg').textContent = 'الحالة: متصل بمشروع Supabase وجاهز للمزامنة.';
+      } catch (err) {
+        document.getElementById('sb-msg').textContent = 'خطأ في بيانات الاتصال بـ Supabase.';
+      }
+    }
+
+    function connectSupabase() {
+      sbConfig.url = document.getElementById('sb-url').value.trim();
+      sbConfig.key = document.getElementById('sb-key').value.trim();
+      persist();
+      if (!sbConfig.url || !sbConfig.key) return alert('أدخل رابط المشروع ومفتاح Anon Key.');
+      initSupabaseClient();
+      alert('تم حفظ بيانات الاتصال بـ Supabase.');
+    }
+
+    async function pushAllToSupabase() {
+      if (!supabaseClient) throw new Error('غير متصل بـ Supabase');
+      if (subjects.length) {
+        const { error } = await supabaseClient.from('subjects').upsert(subjects, { onConflict: 'id' });
+        if (error) throw error;
+      }
+      if (lectures.length) {
+        const rows = lectures.map(l => ({
+          id: l.id,
+          title: l.title,
+          subject: l.subject,
+          author: l.author || '',
+          pdf_name: l.pdfName || '',
+          pdf_url: l.pdfUrl || '',
+          pages: l.pages || null,
+          image: l.image || '',
+          content: l.content || []
+        }));
+        const { error } = await supabaseClient.from('lectures').upsert(rows, { onConflict: 'id' });
+        if (error) throw error;
+      }
+      if (students.length) {
+        const { error } = await supabaseClient.from('students').upsert(students, { onConflict: 'id' });
+        if (error) throw error;
+      }
+      if (attendanceLogs.length) {
+        const rows = attendanceLogs.map(a => ({
+          id: a.id,
+          student_name: a.studentName,
+          lecture_title: a.lectureTitle,
+          status: a.status,
+          recorded_at: a.time
+        }));
+        const { error } = await supabaseClient.from('attendance_logs').upsert(rows, { onConflict: 'id' });
+        if (error) throw error;
+      }
+    }
+
+    async function pullAllFromSupabase() {
+      if (!supabaseClient) throw new Error('غير متصل بـ Supabase');
+      const [subRes, lecRes, stuRes, attRes] = await Promise.all([
+        supabaseClient.from('subjects').select('*'),
+        supabaseClient.from('lectures').select('*'),
+        supabaseClient.from('students').select('*'),
+        supabaseClient.from('attendance_logs').select('*').order('id', { ascending: false })
+      ]);
+      if (subRes.error) throw subRes.error;
+      if (lecRes.error) throw lecRes.error;
+      if (stuRes.error) throw stuRes.error;
+      if (attRes.error) throw attRes.error;
+
+      if (subRes.data?.length) subjects = subRes.data;
+      if (lecRes.data?.length) {
+        lectures = lecRes.data.map(r => ({
+          id: r.id,
+          title: r.title,
+          subject: r.subject,
+          author: r.author,
+          pdfName: r.pdf_name,
+          pdfUrl: r.pdf_url,
+          pages: r.pages,
+          image: r.image,
+          content: Array.isArray(r.content) ? r.content : []
+        }));
+      }
+      if (stuRes.data?.length) students = stuRes.data;
+      if (attRes.data?.length) {
+        attendanceLogs = attRes.data.map(r => ({
+          id: r.id,
+          studentName: r.student_name,
+          lectureTitle: r.lecture_title,
+          status: r.status,
+          time: r.recorded_at
+        }));
+      }
+      persist();
+      renderAll();
+    }
+
+    async function syncWithSupabase() {
+      if (!supabaseClient) return alert('قم بالاتصال بـ Supabase أولاً.');
+      const msgEl = document.getElementById('sb-msg');
+      msgEl.textContent = 'جاري المزامنة مع Supabase...';
+      try {
+        await pushAllToSupabase();
+        await pullAllFromSupabase();
+        msgEl.textContent = 'تمت المزامنة بنجاح (رفع وجلب جميع الجداول).';
+        alert('تمت مزامنة المواد والمحاضرات والطلاب والحضور مع Supabase.');
+      } catch (e) {
+        msgEl.textContent = 'تعذر المزامنة: تأكد من إنشاء الجداول عبر SQL المرفق.';
+        console.error(e);
+      }
+    }
+
+    function copySupabaseSQL() {
+      navigator.clipboard?.writeText(SUPABASE_SQL_SCHEMA).then(() => {
+        alert('تم نسخ كود SQL الخاص بإنشاء الجداول في Supabase SQL Editor.');
+      }).catch(() => {
+        prompt('انسخ كود SQL:', SUPABASE_SQL_SCHEMA);
+      });
+    }
+
+    // ==================== GLOBAL THEME & BILINGUAL (AR / EN) ====================
+    let appLang = localStorage.getItem('acad_v3_lang') || 'ar';
+    let appTheme = localStorage.getItem('acad_v3_theme') || 'light';
+
+    function setAppTheme(theme) {
+      appTheme = theme;
+      localStorage.setItem('acad_v3_theme', theme);
+      document.body.classList.remove('app-light', 'app-sepia', 'app-dark');
+      document.body.classList.add('app-' + theme);
+      setReaderTheme(theme);
+    }
+
+    function applyLanguage() {
+      const isEn = appLang === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'ar';
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      const btn = document.getElementById('lang-toggle-btn');
+      if (btn) btn.textContent = isEn ? 'عربي' : 'English';
+      const roleBadge = document.getElementById('user-role-badge');
+      if (roleBadge && currentUser) {
+        roleBadge.textContent = currentUser.role === 'professor'
+          ? (isEn ? 'Admin: Ali Kalf Shrad' : 'إدارة المنصة: علي خلف شراد')
+          : (isEn ? 'Student Account' : 'حساب طالب');
+      }
+    }
+
+    function toggleLanguage() {
+      appLang = appLang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('acad_v3_lang', appLang);
+      applyLanguage();
+    }
+
+    (function initThemeAndLang() {
+      setAppTheme(appTheme);
+      applyLanguage();
+    })();
+
+
+    function toggleSidePanel() {
+      const sb = document.getElementById('right-sidebar');
+      if (!sb) return;
+      const isClosed = sb.dataset.closed === 'true';
+      sb.dataset.closed = isClosed ? 'false' : 'true';
+      sb.classList.toggle('lg:flex', isClosed);
+      sb.classList.toggle('hidden', !isClosed);
+    }
+
+  </script>
+</body>
+</html>
