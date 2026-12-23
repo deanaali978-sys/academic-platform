@@ -1,4 +1,4 @@
-function () {
+(function () {
   const PATCH_KEY = 'acad_patch_v2';
   const ROLE_KEYS = ['current_role', 'role', 'user_role', 'acad_role'];
 
