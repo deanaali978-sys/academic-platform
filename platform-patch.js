@@ -108,3 +108,89 @@ function () {
     new MutationObserver(applyRoleLock).observe(document.body, { childList: true, subtree: true });
   });
 })();
+(() => {
+  const ADMIN_USERS_URL = "https://dytixhkuctqsafgvnvyp.supabase.co/functions/v1/admin-users";
+
+  function ensureAdminFormUI() {
+    if (document.getElementById("adminCreateUserBox")) return;
+    const box = document.createElement("div");
+    box.id = "adminCreateUserBox";
+    box.style.cssText = "display:none;margin:16px auto;max-width:520px;padding:16px;border:1px solid #ccc;border-radius:8px;direction:rtl;text-align:right;";
+    box.innerHTML = `
+      <h3>إنشاء حساب جديد (للإدارة فقط)</h3>
+      <form id="adminCreateUserForm">
+        <div style="margin-bottom:8px;"><label>الاسم الكامل</label><br><input type="text" id="newUserName" required style="width:100%;padding:6px;"></div>
+        <div style="margin-bottom:8px;"><label>البريد الإلكتروني</label><br><input type="email" id="newUserEmail" required style="width:100%;padding:6px;"></div>
+        <div style="margin-bottom:8px;"><label>كلمة المرور</label><br><input type="password" id="newUserPassword" required minlength="6" style="width:100%;padding:6px;"></div>
+        <div style="margin-bottom:8px;">
+          <label>الدور</label><br>
+          <select id="newUserRole" style="width:100%;padding:6px;">
+            <option value="student">student</option>
+            <option value="teacher">teacher</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+        <div style="margin-bottom:10px;"><label>تاريخ انتهاء الصلاحية (اختياري)</label><br><input type="datetime-local" id="newUserExpires" style="width:100%;padding:6px;"></div>
+        <button type="submit" id="adminCreateUserBtn">إنشاء الحساب</button>
+      </form>
+      <div id="adminCreateUserMsg" style="margin-top:8px;"></div>
+    `;
+    document.body.appendChild(box);
+  }
+
+  window.initAdminUserForm = async function (supabaseClient, currentRole) {
+    ensureAdminFormUI();
+    const box = document.getElementById("adminCreateUserBox");
+    const form = document.getElementById("adminCreateUserForm");
+    const msg = document.getElementById("adminCreateUserMsg");
+    const btn = document.getElementById("adminCreateUserBtn");
+    if (!box || !form || !supabaseClient) return;
+
+    if (currentRole !== "admin") {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+
+    if (form.dataset.bound === "1") return;
+    form.dataset.bound = "1";
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+      btn.disabled = true;
+      try {
+        const { data: sessionData, error: sessionErr } = await supabaseClient.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (sessionErr || !token) throw new Error("يجب تسجيل الدخول كمدير أولاً");
+
+        const expiresRaw = document.getElementById("newUserExpires").value;
+        const payload = {
+          full_name: document.getElementById("newUserName").value.trim(),
+          email: document.getElementById("newUserEmail").value.trim(),
+          password: document.getElementById("newUserPassword").value,
+          role: document.getElementById("newUserRole").value,
+          expires_at: expiresRaw ? new Date(expiresRaw).toISOString() : null,
+        };
+
+        const res = await fetch(ADMIN_USERS_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || "فشل إنشاء الحساب");
+
+        msg.textContent = `تم إنشاء الحساب بنجاح: ${result.email} (${result.role})`;
+        form.reset();
+      } catch (err) {
+        msg.textContent = `خطأ: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  };
+})();
