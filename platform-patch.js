@@ -1,11 +1,11 @@
 (function () {
   const PATCH_KEY = 'acad_patch_v2';
   const ROLE_KEYS = ['current_role', 'role', 'user_role', 'acad_role'];
-
-  const DEFAULT_USERS = [
-    { email: 'admin@uni.edu', pass: '123456', role: 'admin', name: 'مدير المنصة' },
-    { email: 'student@uni.edu', pass: '123456', role: 'student', name: 'طالب (قراءة فقط)' }
-  ];
+const DEFAULT_USERS = [
+  { email: 'admin@uni.edu', pass: '123456', role: 'admin', name: 'مدير المنصة' },
+  { email: 'prof@uni.edu', pass: '123456', role: 'admin', name: 'الأستاذ / المدير' },
+  { email: 'student@uni.edu', pass: '123456', role: 'student', name: 'طالب (قراءة فقط)' }
+];
 
   function readState() {
     try {
@@ -24,7 +24,12 @@
   let state = readState();
   const saveState = () => localStorage.setItem(PATCH_KEY, JSON.stringify(state));
 
-  const normRole = (r) => (String(r || '').toLowerCase().includes('admin') ? 'admin' : 'student');
+ const normRole = (r) => {
+  const v = String(r || '').toLowerCase();
+  if (v.includes('admin') || v.includes('prof')) return 'admin';
+  if (v.includes('teacher') || v.includes('instructor')) return 'teacher';
+  return 'student';
+};
 
   function setSession(user) {
     const role = normRole(user.role);
