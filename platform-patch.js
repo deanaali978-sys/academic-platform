@@ -2,7 +2,7 @@
   const PATCH_KEY = 'acad_patch_v2';
   const ROLE_KEYS = ['current_role', 'role', 'user_role', 'acad_role'];
 const DEFAULT_USERS = [
-  { email: 'admin@uni.edu', pass: '123456', role: 'admin', name: 'مدير المنصة' },
+  { email: 'akaif49@gmail.com', pass: '123456', role: 'admin', name: 'مدير المنصة' },
   { email: 'prof@uni.edu', pass: '123456', role: 'admin', name: 'الأستاذ / المدير' },
   { email: 'student@uni.edu', pass: '123456', role: 'student', name: 'طالب (قراءة فقط)' }
 ];
@@ -46,7 +46,20 @@ const DEFAULT_USERS = [
     const role = normRole(ROLE_KEYS.map((k) => localStorage.getItem(k)).find(Boolean));
     return { email: localStorage.getItem('current_user_email') || '', role };
   }
+window.patchSignIn = async function (email, password) {
+    const client = window.supabaseClient || window.sb || window.supabase;
+    if (!client?.auth) throw new Error('Supabase client غير جاهز');
 
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+
+    setSession({
+      email: data.user.email,
+      role: 'admin',
+      name: data.user.user_metadata?.full_name || data.user.email
+    });
+    return data.session;
+  };
   function applyRoleLock() {
     const sess = getSession();
     const isAdmin = sess.role === 'admin';
