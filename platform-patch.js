@@ -3,7 +3,7 @@
   const ROLE_KEYS = ['current_role', 'role', 'user_role', 'acad_role'];
 const DEFAULT_USERS = [
   { email: 'akaif49@gmail.com', pass: '123456', role: 'admin', name: 'مدير المنصة' },
-  { email: 'prof@uni.edu', pass: '123456', role: 'admin', name: 'الأستاذ / المدير' },
+  { email: 'prof@uni.edu', pass: 'As123456@', role: 'admin', name: 'الأستاذ / المدير' },
   { email: 'student@uni.edu', pass: '123456', role: 'student', name: 'طالب (قراءة فقط)' }
 ];
 
@@ -212,3 +212,26 @@ window.patchSignIn = async function (email, password) {
     });
   };
 })();
+window.patchSignIn = async function (email, password) {
+  let client = window.supabaseClient || window.sb;
+  if (!client?.auth && window.supabase?.createClient && typeof sbConfig !== 'undefined' && sbConfig?.url && sbConfig?.key) {
+    client = window.supabase.createClient(sbConfig.url, sbConfig.key);
+    window.supabaseClient = client;
+  }
+  if (!client?.auth) throw new Error('Supabase client غير جاهز');
+
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+
+  const role = 'admin';
+  const name = data.user.user_metadata?.full_name || data.user.email;
+
+  ['current_role', 'role', 'user_role', 'acad_role'].forEach(k => localStorage.setItem(k, role));
+  localStorage.setItem('current_user_email', data.user.email);
+  localStorage.setItem('current_user_name', name);
+
+  if (typeof setSession === 'function') {
+    setSession({ email: data.user.email, role, name });
+  }
+  return data.session;
+};
