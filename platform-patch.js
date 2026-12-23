@@ -235,3 +235,46 @@ window.patchSignIn = async function (email, password) {
   }
   return data.session;
 };
+(function () {
+  const hookLogin = () => {
+    if (typeof window.handleEmailLogin !== 'function' || window.handleEmailLogin.__patched) return false;
+    const orig = window.handleEmailLogin;
+    const wrapped = async function (e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const emailEl = document.getElementById('login-email');
+      const passEl = document.getElementById('login-password');
+      const errEl = document.getElementById('login-error');
+      const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+      const pass = passEl ? passEl.value : '';
+      if (errEl) errEl.classList.add('hidden');
+
+      if (typeof window.patchSignIn === 'function' && email && pass) {
+        try {
+          const session = await window.patchSignIn(email, pass);
+          if (session) {
+            const profUser = (typeof DEFAULT_PROF !== 'undefined' && DEFAULT_PROF)
+              ? { ...DEFAULT_PROF, email }
+              : { email, role: 'professor', name: 'أستاذ' };
+            if (typeof enterApp === 'function') {
+              enterApp(profUser);
+              return;
+            }
+            location.reload();
+            return;
+          }
+        } catch (err) {}
+      }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__patched = true;
+    window.handleEmailLogin = wrapped;
+    return true;
+  };
+
+  if (!hookLogin()) {
+    const timer = setInterval(() => {
+      if (hookLogin()) clearInterval(timer);
+    }, 200);
+    setTimeout(() => clearInterval(timer), 10000);
+  }
+})();
