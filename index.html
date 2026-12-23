@@ -1038,6 +1038,10 @@ create policy "anon_all_attendance" on public.attendance_logs for all using (tru
         pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> متصل بـ Supabase';
         pill.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
         document.getElementById('sb-msg').textContent = 'الحالة: متصل بمشروع Supabase وجاهز للمزامنة.';
+        window.supabaseClient = supabaseClient;
+if (typeof window.initAdminUserForm === 'function') {
+  window.initAdminUserForm(supabaseClient, localStorage.getItem('current_role') || localStorage.getItem('role') || 'student');
+}
       } catch (err) {
         document.getElementById('sb-msg').textContent = 'خطأ في بيانات الاتصال بـ Supabase.';
       }
