@@ -18,6 +18,15 @@
     .reader-dark { background-color: #0f172a !important; color: #e2e8f0 !important; }
     .reader-light { background-color: #ffffff !important; color: #1e293b !important; }
     @media print { .no-print { display: none !important; } }
+    @media print {
+  nav, aside, header, button, #chatSendForm, #adminCreateUserBox, #platformGroupChat form {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
     .app-sepia { background-color: #f4ecd8 !important; color: #3b2f2f !important; }
     .app-sepia .bg-white { background-color: #fbf6ea !important; color: #3b2f2f !important; }
     .app-sepia .bg-slate-50 { background-color: #efe5cf !important; }
